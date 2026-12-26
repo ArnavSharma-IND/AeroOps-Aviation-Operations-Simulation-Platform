@@ -1,0 +1,101 @@
+"""AeroOps headless discrete-event simulation kernel."""
+
+from aeroops_sim.analytics import (
+    DelayAnalysisResult,
+    TurnaroundCriticalPath,
+    analyze_run,
+    build_delay_graph,
+)
+from aeroops_sim.engine import SimulationResult, run_simulation
+from aeroops_sim.events import EventLog, EventType, OperationalEvent, WaitReason
+from aeroops_sim.experiments import (
+    ExperimentConfig,
+    ExperimentOutput,
+    derive_replication_seeds,
+    run_crn_experiment,
+)
+from aeroops_sim.policies import (
+    ActiveDisruptionView,
+    AllocationPolicy,
+    EDFPolicy,
+    FCFSPolicy,
+    OnlineStateSnapshot,
+    PriorityPolicy,
+)
+from aeroops_sim.resilience import (
+    ResilienceConfig,
+    ResilienceMetrics,
+    compute_resilience_metrics,
+)
+from aeroops_sim.rng import RNGStreamManager
+from aeroops_sim.schemas import (
+    AircraftClass,
+    AirportConfig,
+    Direction,
+    DisruptionSpec,
+    DisruptionType,
+    FlightLegRecord,
+    PriorityClass,
+    Provenance,
+    ProvenanceTag,
+    ReplicationMetrics,
+    RunProvenance,
+    RunwayConfig,
+    RunwayMode,
+    ScenarioConfig,
+    SeparationMode,
+    StandConfig,
+    TaskDurationSpec,
+    TurnaroundSpec,
+    TurnaroundTaskName,
+)
+from aeroops_sim.stats import PairedComparisonResult, holm_bonferroni, paired_comparison
+
+__all__ = [
+    "ActiveDisruptionView",
+    "AircraftClass",
+    "AirportConfig",
+    "AllocationPolicy",
+    "DelayAnalysisResult",
+    "Direction",
+    "DisruptionSpec",
+    "DisruptionType",
+    "EDFPolicy",
+    "EventLog",
+    "EventType",
+    "ExperimentConfig",
+    "ExperimentOutput",
+    "FCFSPolicy",
+    "FlightLegRecord",
+    "OnlineStateSnapshot",
+    "OperationalEvent",
+    "PairedComparisonResult",
+    "PriorityClass",
+    "PriorityPolicy",
+    "Provenance",
+    "ProvenanceTag",
+    "RNGStreamManager",
+    "ReplicationMetrics",
+    "ResilienceConfig",
+    "ResilienceMetrics",
+    "RunProvenance",
+    "RunwayConfig",
+    "RunwayMode",
+    "ScenarioConfig",
+    "SeparationMode",
+    "SimulationResult",
+    "StandConfig",
+    "TaskDurationSpec",
+    "TurnaroundCriticalPath",
+    "TurnaroundSpec",
+    "TurnaroundTaskName",
+    "WaitReason",
+    "analyze_run",
+    "build_delay_graph",
+    "compute_resilience_metrics",
+    "derive_replication_seeds",
+    "holm_bonferroni",
+    "paired_comparison",
+    "run_crn_experiment",
+    "run_simulation",
+]
