@@ -35,8 +35,25 @@ function jsonResponse(body: unknown, status = 200) {
   );
 }
 
-describe("AeroOps Frontend", () => {
-  it("renders overview dashboard and shows API Connected badge", async () => {
+describe("AeroOps Cinematic Frontend", () => {
+  it("renders cinematic landing page with exact video, poster, and CTAs", () => {
+    const { container } = renderAt("/");
+    expect(screen.getByRole("heading", { name: "AEROOPS" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Launch Platform" })).toHaveAttribute(
+      "href",
+      "/overview"
+    );
+    expect(screen.getByRole("link", { name: "Explore Research" })).toHaveAttribute(
+      "href",
+      "/comparison"
+    );
+    const video = container.querySelector("video");
+    expect(video).not.toBeNull();
+    expect(video?.getAttribute("src")).toContain("hf_20260806_133255_956f653f");
+    expect(video?.getAttribute("poster")).toContain("hf_20260806_132328_5f9029c8");
+  });
+
+  it("renders overview dashboard and shows API ONLINE badge", async () => {
     mockFetch.mockImplementation((url: string) => {
       if (url.endsWith("/health")) {
         return jsonResponse({
@@ -58,16 +75,16 @@ describe("AeroOps Frontend", () => {
       return jsonResponse({}, 404);
     });
 
-    renderAt("/");
+    renderAt("/overview");
     expect(await screen.findByText("Operations Overview")).toBeInTheDocument();
-    expect(await screen.findByText("API Connected")).toBeInTheDocument();
+    expect(await screen.findByText("API ONLINE")).toBeInTheDocument();
     expect(await screen.findByText("No completed simulation outputs yet")).toBeInTheDocument();
   });
 
-  it("shows API Offline and error state when backend fails", async () => {
+  it("shows API OFFLINE and error state when backend fails", async () => {
     mockFetch.mockRejectedValue(new Error("Network down"));
-    renderAt("/");
-    expect(await screen.findByText("API Offline")).toBeInTheDocument();
+    renderAt("/overview");
+    expect(await screen.findByText("API OFFLINE")).toBeInTheDocument();
     expect(await screen.findByText("API Error")).toBeInTheDocument();
   });
 

@@ -2,9 +2,11 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { aeroopsApi } from "../api/client";
 import {
+  DataPanel,
+  DataTable,
   EmptyState,
   LoadingState,
-  Panel,
+  PageHeader,
   ProvenanceBadge,
   SimulationNotice,
   StatusBadge,
@@ -56,26 +58,29 @@ export function ResultsArchivePage() {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-100">Results Archive</h1>
-          <p className="mt-1 text-xs text-slate-400">
-            Browse persisted simulation and experiment runs with provenance metadata.
-          </p>
-        </div>
-        <input
-          value={filterText}
-          onChange={(e) => setFilterText(e.target.value)}
-          placeholder="Filter by ID or policy..."
-          className="rounded-lg border border-slate-700 bg-[#0b1426] px-3 py-1.5 text-xs text-slate-200"
-        />
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        label="DOCUMENTATION · ARCHIVE"
+        title="Results Archive"
+        description="Browse persisted simulation and experiment runs with provenance metadata."
+        action={
+          <input
+            value={filterText}
+            onChange={(e) => setFilterText(e.target.value)}
+            placeholder="Filter by ID or policy..."
+            className="aero-input w-auto min-w-[220px]"
+          />
+        }
+      />
 
       <SimulationNotice />
 
       <div className="grid gap-5 lg:grid-cols-3">
-        <Panel title="Stored Runs" subtitle={`${records.length} matching item(s)`} className="lg:col-span-2">
+        <DataPanel
+          title="Stored Runs"
+          subtitle={`${records.length} matching item(s)`}
+          className="lg:col-span-2"
+        >
           {simsQuery.isLoading || expsQuery.isLoading ? (
             <LoadingState />
           ) : records.length === 0 ? (
@@ -84,75 +89,76 @@ export function ResultsArchivePage() {
               description="Submitted simulations and CRN experiments will appear here with provenance and result references."
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-800 text-[11px] uppercase text-slate-400">
-                  <tr>
-                    <th className="py-2 pr-3">Type</th>
-                    <th className="py-2 pr-3">ID</th>
-                    <th className="py-2 pr-3">Details</th>
-                    <th className="py-2 pr-3">Status</th>
-                    <th className="py-2">Inspect</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60">
-                  {records.map((r) => (
-                    <tr key={`${r.kind}-${r.id}`}>
-                      <td className="py-2 pr-3 font-mono text-[10px] text-cyan-300">{r.kind}</td>
-                      <td className="py-2 pr-3 font-mono text-slate-200">{r.id}</td>
-                      <td className="py-2 pr-3 text-slate-400">{r.label}</td>
-                      <td className="py-2 pr-3">
-                        <StatusBadge status={r.status} />
-                      </td>
-                      <td className="py-2">
-                        {r.resultId ? (
-                          <button
-                            type="button"
-                            onClick={() => setSelectedResultId(r.resultId)}
-                            className="text-cyan-300 hover:underline"
-                          >
-                            Open
-                          </button>
-                        ) : (
-                          <span className="text-slate-600">—</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <DataTable headers={["Type", "ID", "Details", "Status", "Inspect"]}>
+              {records.map((r) => (
+                <tr
+                  key={`${r.kind}-${r.id}`}
+                  className="transition-colors hover:bg-[var(--fill-ghost)]"
+                >
+                  <td className="py-2.5 pr-4 text-[10px] tracking-[0.14em] text-[var(--text-dim)]">
+                    {r.kind}
+                  </td>
+                  <td className="py-2.5 pr-4 text-white">{r.id}</td>
+                  <td className="py-2.5 pr-4 text-[var(--text-dim)]">{r.label}</td>
+                  <td className="py-2.5 pr-4">
+                    <StatusBadge status={r.status} />
+                  </td>
+                  <td className="py-2.5">
+                    {r.resultId ? (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedResultId(r.resultId)}
+                        className="text-white underline underline-offset-4 hover:text-[var(--text-dim)]"
+                      >
+                        OPEN
+                      </button>
+                    ) : (
+                      <span className="text-[var(--text-dimmer)]">—</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </DataTable>
           )}
-        </Panel>
+        </DataPanel>
 
-        <Panel title="Result Provenance & Artifacts" subtitle="Local filesystem paths are intentionally hidden">
+        <DataPanel
+          title="Result Provenance & Artifacts"
+          subtitle="Local filesystem paths are intentionally hidden"
+        >
           {!selectedResultId ? (
-            <p className="text-xs text-slate-500">Select a completed run to inspect its summary.</p>
+            <p className="font-mono-tech text-[11px] text-[var(--text-dimmer)]">
+              Select a completed run to inspect its summary.
+            </p>
           ) : detailQuery.isLoading ? (
             <LoadingState label="Fetching result..." />
           ) : detailQuery.data ? (
-            <div className="space-y-3 text-xs">
+            <div className="space-y-4 font-mono-tech text-[11px]">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-slate-200">{detailQuery.data.result_id}</span>
+                <span className="text-white">{detailQuery.data.result_id}</span>
                 <ProvenanceBadge tag={detailQuery.data.output_tag} />
               </div>
-              <div className="text-slate-400">
-                Owner: <span className="font-mono text-slate-200">{detailQuery.data.owner_id}</span>
+              <div className="text-[var(--text-dim)]">
+                OWNER: <span className="text-white">{detailQuery.data.owner_id}</span>
               </div>
               <div>
-                <div className="mb-1 text-[11px] uppercase text-slate-400">Artifact Keys</div>
-                <ul className="space-y-1 font-mono text-[11px] text-cyan-200">
+                <div className="mb-1.5 text-[10px] uppercase tracking-[0.18em] text-[var(--text-dimmer)]">
+                  Artifact Keys
+                </div>
+                <ul className="space-y-1 text-[var(--text-dim)]">
                   {Object.keys(detailQuery.data.artifact_files).map((k) => (
-                    <li key={k}>• {k} ({detailQuery.data!.artifact_files[k]})</li>
+                    <li key={k}>
+                      · {k} ({detailQuery.data!.artifact_files[k]})
+                    </li>
                   ))}
                 </ul>
               </div>
-              <pre className="max-h-72 overflow-auto rounded-lg border border-slate-800 bg-[#060c18] p-3 font-mono text-[10px] text-slate-300">
+              <pre className="max-h-72 overflow-auto border border-[var(--line)] bg-black p-3 text-[10px] text-[var(--text-dim)]">
                 {JSON.stringify(detailQuery.data.summary, null, 2)}
               </pre>
             </div>
           ) : null}
-        </Panel>
+        </DataPanel>
       </div>
     </div>
   );

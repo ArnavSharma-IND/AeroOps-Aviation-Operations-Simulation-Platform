@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Layout } from "./components/Layout";
+import { AppShell } from "./components/Layout";
+import { LandingPage } from "./pages/LandingPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { AirportOpsPage } from "./pages/AirportOpsPage";
 import { SimulationsPage } from "./pages/SimulationsPage";
@@ -24,20 +25,89 @@ const queryClient = new QueryClient({
 
 export function AppRoutes() {
   return (
-    <Layout>
-      <Routes>
-        <Route path="/" element={<OverviewPage />} />
-        <Route path="/operations" element={<AirportOpsPage />} />
-        <Route path="/simulations" element={<SimulationsPage />} />
-        <Route path="/experiments" element={<ExperimentsPage />} />
-        <Route path="/comparison" element={<PolicyComparisonPage />} />
-        <Route path="/disruptions" element={<DisruptionsPage />} />
-        <Route path="/delays" element={<DelayAnalysisPage />} />
-        <Route path="/resilience" element={<ResiliencePage />} />
-        <Route path="/archive" element={<ResultsArchivePage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-      </Routes>
-    </Layout>
+    <Routes>
+      <Route path="/" element={<LandingPage />} />
+      <Route
+        path="/overview"
+        element={
+          <AppShell>
+            <OverviewPage />
+          </AppShell>
+        }
+      />
+      <Route
+        path="/operations"
+        element={
+          <AppShell>
+            <AirportOpsPage />
+          </AppShell>
+        }
+      />
+      <Route
+        path="/simulations"
+        element={
+          <AppShell>
+            <SimulationsPage />
+          </AppShell>
+        }
+      />
+      <Route
+        path="/experiments"
+        element={
+          <AppShell>
+            <ExperimentsPage />
+          </AppShell>
+        }
+      />
+      <Route
+        path="/comparison"
+        element={
+          <AppShell>
+            <PolicyComparisonPage />
+          </AppShell>
+        }
+      />
+      <Route
+        path="/disruptions"
+        element={
+          <AppShell>
+            <DisruptionsPage />
+          </AppShell>
+        }
+      />
+      <Route
+        path="/delays"
+        element={
+          <AppShell>
+            <DelayAnalysisPage />
+          </AppShell>
+        }
+      />
+      <Route
+        path="/resilience"
+        element={
+          <AppShell>
+            <ResiliencePage />
+          </AppShell>
+        }
+      />
+      <Route
+        path="/archive"
+        element={
+          <AppShell>
+            <ResultsArchivePage />
+          </AppShell>
+        }
+      />
+      <Route
+        path="/settings"
+        element={
+          <AppShell>
+            <SettingsPage />
+          </AppShell>
+        }
+      />
+    </Routes>
   );
 }
 

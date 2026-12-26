@@ -4,8 +4,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { aeroopsApi } from "../api/client";
 import type { PolicyName } from "../api/types";
 import {
+  ActionButton,
+  DataPanel,
+  DataTable,
   ErrorState,
-  Panel,
+  GhostButton,
+  PageHeader,
   SimulationNotice,
   StatusBadge,
 } from "../components/ui";
@@ -86,31 +90,30 @@ export function SimulationsPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-slate-100">
-          Simulation Workspace
-        </h1>
-        <p className="mt-1 text-xs text-slate-400">
-          Submit deterministic headless DES runs through{" "}
-          <code className="font-mono text-cyan-300">POST /api/v1/simulations</code>.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        label="SIMULATIONS"
+        title="Simulation Workspace"
+        description="Submit deterministic headless DES runs through POST /api/v1/simulations."
+      />
 
       <SimulationNotice />
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Panel title="Run Simulation" subtitle="All executions run in the backend DES kernel">
-          <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
+        <DataPanel title="Run Simulation" subtitle="Executes in the backend SimPy DES kernel">
+          <form onSubmit={handleSubmit} className="space-y-4 text-xs">
             <div>
-              <label className="mb-1 block text-slate-300" htmlFor="sim-scenario">
+              <label
+                className="font-mono-tech mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-[var(--text-dim)]"
+                htmlFor="sim-scenario"
+              >
                 Scenario
               </label>
               <select
                 id="sim-scenario"
                 value={selectedScenarioId}
                 onChange={(e) => setScenarioId(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-[#08101f] px-3 py-2 text-slate-100"
+                className="aero-input"
               >
                 {scenariosQuery.data?.items.length ? (
                   scenariosQuery.data.items.map((s) => (
@@ -126,14 +129,17 @@ export function SimulationsPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-slate-300" htmlFor="sim-policy">
+                <label
+                  className="font-mono-tech mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-[var(--text-dim)]"
+                  htmlFor="sim-policy"
+                >
                   Scheduling Policy
                 </label>
                 <select
                   id="sim-policy"
                   value={policy}
                   onChange={(e) => setPolicy(e.target.value as PolicyName)}
-                  className="w-full rounded-lg border border-slate-700 bg-[#08101f] px-3 py-2 text-slate-100"
+                  className="aero-input"
                 >
                   {POLICIES.map((p) => (
                     <option key={p} value={p}>
@@ -143,7 +149,10 @@ export function SimulationsPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-slate-300" htmlFor="sim-seed">
+                <label
+                  className="font-mono-tech mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-[var(--text-dim)]"
+                  htmlFor="sim-seed"
+                >
                   Seed
                 </label>
                 <input
@@ -152,14 +161,17 @@ export function SimulationsPage() {
                   min={0}
                   value={seed}
                   onChange={(e) => setSeed(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-700 bg-[#08101f] px-3 py-2 text-slate-100"
+                  className="aero-input"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-slate-300" htmlFor="sim-horizon">
+                <label
+                  className="font-mono-tech mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-[var(--text-dim)]"
+                  htmlFor="sim-horizon"
+                >
                   Lookahead Horizon (min)
                 </label>
                 <input
@@ -169,11 +181,14 @@ export function SimulationsPage() {
                   max={720}
                   value={horizon}
                   onChange={(e) => setHorizon(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-700 bg-[#08101f] px-3 py-2 text-slate-100"
+                  className="aero-input"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-slate-300" htmlFor="sim-jitter">
+                <label
+                  className="font-mono-tech mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-[var(--text-dim)]"
+                  htmlFor="sim-jitter"
+                >
                   Arrival Jitter σ (min)
                 </label>
                 <input
@@ -184,95 +199,84 @@ export function SimulationsPage() {
                   step="0.5"
                   value={jitter}
                   onChange={(e) => setJitter(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-700 bg-[#08101f] px-3 py-2 text-slate-100"
+                  className="aero-input"
                 />
               </div>
             </div>
 
             {formError && <ErrorState message={formError} />}
 
-            <button
+            <ActionButton
               type="submit"
               disabled={submitMutation.isPending}
-              className="w-full rounded-lg border border-cyan-500/40 bg-cyan-500/20 px-4 py-2 font-medium text-cyan-100 hover:bg-cyan-500/30 disabled:opacity-50"
+              className="w-full"
             >
               {submitMutation.isPending ? "Submitting..." : "Submit Simulation"}
-            </button>
+            </ActionButton>
           </form>
-        </Panel>
+        </DataPanel>
 
-        <Panel
+        <DataPanel
           title="Register Scenario JSON"
           subtitle="Paste a ScenarioConfig generated via CLI (`aeroops generate`)"
         >
           <form onSubmit={handleRegisterJson} className="space-y-3 text-xs">
             <textarea
-              rows={8}
+              rows={9}
               value={jsonInput}
               onChange={(e) => setJsonInput(e.target.value)}
               placeholder='{"scenario_id": "...", "airport": {...}, "flights": [...], "turnaround": {...}}'
-              className="w-full rounded-lg border border-slate-700 bg-[#08101f] p-3 font-mono text-[11px] text-slate-200"
+              className="aero-input font-mono-tech text-[11px]"
             />
-            {jsonMsg && <p className="text-xs text-cyan-200">{jsonMsg}</p>}
-            <button
+            {jsonMsg && (
+              <p className="font-mono-tech text-[11px] text-[var(--text-dim)]">{jsonMsg}</p>
+            )}
+            <GhostButton
               type="submit"
               disabled={registerScenarioMutation.isPending || !jsonInput.trim()}
-              className="rounded-lg border border-slate-600 bg-slate-800 px-4 py-2 font-medium text-slate-200 hover:bg-slate-700 disabled:opacity-50"
             >
               Validate &amp; Register Scenario
-            </button>
+            </GhostButton>
           </form>
-        </Panel>
+        </DataPanel>
       </div>
 
-      <Panel title="Simulation Runs" subtitle="Polls automatically while jobs are queued or running">
+      <DataPanel title="Simulation Runs" subtitle="Polls automatically while jobs are queued or running">
         {simsQuery.isError && <ErrorState message={(simsQuery.error as Error).message} />}
         {simsQuery.data && simsQuery.data.items.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-800 text-[11px] uppercase text-slate-400">
-                <tr>
-                  <th className="py-2 pr-3">Simulation ID</th>
-                  <th className="py-2 pr-3">Scenario</th>
-                  <th className="py-2 pr-3">Policy</th>
-                  <th className="py-2 pr-3">Seed</th>
-                  <th className="py-2 pr-3">Status</th>
-                  <th className="py-2">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60">
-                {simsQuery.data.items.map((s) => (
-                  <tr key={s.simulation_id}>
-                    <td className="py-2 pr-3 font-mono text-slate-200">{s.simulation_id}</td>
-                    <td className="py-2 pr-3 text-slate-300">{s.scenario_id}</td>
-                    <td className="py-2 pr-3 text-slate-300">{s.policy_name}</td>
-                    <td className="py-2 pr-3 tabular-nums text-slate-400">{s.seed}</td>
-                    <td className="py-2 pr-3">
-                      <StatusBadge status={s.status} />
-                    </td>
-                    <td className="py-2">
-                      {s.status === "COMPLETED" ? (
-                        <Link
-                          to={`/archive?type=simulation&id=${encodeURIComponent(s.simulation_id)}`}
-                          className="text-cyan-300 hover:underline"
-                        >
-                          View Results
-                        </Link>
-                      ) : s.error_message ? (
-                        <span className="text-rose-300">{s.error_message}</span>
-                      ) : (
-                        <span className="text-slate-500">—</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable headers={["Simulation ID", "Scenario", "Policy", "Seed", "Status", "Action"]}>
+            {simsQuery.data.items.map((s) => (
+              <tr key={s.simulation_id} className="transition-colors hover:bg-[var(--fill-ghost)]">
+                <td className="py-2.5 pr-4 text-white">{s.simulation_id}</td>
+                <td className="py-2.5 pr-4 text-[var(--text-dim)]">{s.scenario_id}</td>
+                <td className="py-2.5 pr-4 text-[var(--text-dim)]">{s.policy_name}</td>
+                <td className="py-2.5 pr-4 tabular-nums text-[var(--text-dimmer)]">{s.seed}</td>
+                <td className="py-2.5 pr-4">
+                  <StatusBadge status={s.status} />
+                </td>
+                <td className="py-2.5">
+                  {s.status === "COMPLETED" ? (
+                    <Link
+                      to={`/archive?type=simulation&id=${encodeURIComponent(s.simulation_id)}`}
+                      className="text-white underline underline-offset-4 hover:text-[var(--text-dim)]"
+                    >
+                      VIEW RESULTS
+                    </Link>
+                  ) : s.error_message ? (
+                    <span className="text-[var(--text-dim)]">{s.error_message}</span>
+                  ) : (
+                    <span className="text-[var(--text-dimmer)]">—</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </DataTable>
         ) : (
-          <p className="text-xs text-slate-500">No simulation runs submitted yet.</p>
+          <p className="font-mono-tech text-[11px] text-[var(--text-dimmer)]">
+            No simulation runs submitted yet.
+          </p>
         )}
-      </Panel>
+      </DataPanel>
     </div>
   );
 }

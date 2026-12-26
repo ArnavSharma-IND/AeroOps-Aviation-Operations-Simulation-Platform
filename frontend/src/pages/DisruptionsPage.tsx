@@ -2,9 +2,11 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { aeroopsApi } from "../api/client";
 import {
+  DataPanel,
+  DataTable,
   EmptyState,
   LoadingState,
-  Panel,
+  PageHeader,
   ProvenanceBadge,
   SimulationNotice,
 } from "../components/ui";
@@ -44,83 +46,79 @@ export function DisruptionsPage() {
   });
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-100">
-            Disruption Catalogue &amp; Analysis
-          </h1>
-          <p className="mt-1 text-xs text-slate-400">
-            Controlled shock mechanisms supported by the AeroOps DES engine.
-          </p>
-        </div>
-        <Link
-          to="/experiments"
-          className="rounded-lg border border-amber-500/40 bg-amber-500/15 px-3.5 py-2 text-xs font-medium text-amber-200 hover:bg-amber-500/25"
-        >
-          Run Disruption Experiment
-        </Link>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        label="RESEARCH · DISRUPTIONS"
+        title="Disruption Catalogue"
+        description="Controlled shock mechanisms supported by the AeroOps discrete-event simulation engine."
+        action={
+          <Link
+            to="/experiments"
+            className="font-mono-tech inline-flex border border-[var(--line-strong)] bg-[var(--fill-solid)] px-5 py-2.5 text-[11px] uppercase tracking-[0.2em] text-white transition-colors hover:border-white hover:bg-white hover:text-black"
+          >
+            Run Disruption Experiment
+          </Link>
+        }
+      />
 
       <SimulationNotice />
 
       <div className="grid gap-4 md:grid-cols-2">
         {SUPPORTED_TYPES.map((t) => (
-          <Panel key={t.name} title={t.name} subtitle={`Target: ${t.target}`} action={<ProvenanceBadge tag="SYNTHETIC_INPUT" />}>
-            <p className="text-xs leading-relaxed text-slate-300">{t.desc}</p>
-          </Panel>
+          <DataPanel
+            key={t.name}
+            title={t.name}
+            subtitle={`TARGET · ${t.target}`}
+            action={<ProvenanceBadge tag="SYNTHETIC_INPUT" />}
+          >
+            <p className="text-xs font-light leading-relaxed text-[var(--text-dim)]">{t.desc}</p>
+          </DataPanel>
         ))}
       </div>
 
-      <Panel title="Registered Scenarios" subtitle="Inspect disruptions configured inside scenario payloads">
+      <DataPanel title="Registered Scenarios" subtitle="Inspect scenarios carrying disruption configurations">
         {scenariosQuery.isLoading ? (
           <LoadingState />
         ) : scenariosQuery.data && scenariosQuery.data.items.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-800 text-[11px] uppercase text-slate-400">
-                <tr>
-                  <th className="py-2 pr-3">Scenario ID</th>
-                  <th className="py-2 pr-3">Flights</th>
-                  <th className="py-2 pr-3">Runways</th>
-                  <th className="py-2">Provenance</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60">
-                {scenariosQuery.data.items.map((s) => (
-                  <tr key={s.scenario_id}>
-                    <td className="py-2 pr-3 font-mono text-slate-200">{s.scenario_id}</td>
-                    <td className="py-2 pr-3 tabular-nums text-slate-300">{s.num_flights}</td>
-                    <td className="py-2 pr-3 tabular-nums text-slate-300">{s.num_runways}</td>
-                    <td className="py-2">
-                      <ProvenanceBadge tag={s.provenance_tag} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable headers={["Scenario ID", "Flights", "Runways", "Provenance"]}>
+            {scenariosQuery.data.items.map((s) => (
+              <tr key={s.scenario_id} className="transition-colors hover:bg-[var(--fill-ghost)]">
+                <td className="py-2.5 pr-4 text-white">{s.scenario_id}</td>
+                <td className="py-2.5 pr-4 tabular-nums text-[var(--text-dim)]">
+                  {s.num_flights}
+                </td>
+                <td className="py-2.5 pr-4 tabular-nums text-[var(--text-dim)]">
+                  {s.num_runways}
+                </td>
+                <td className="py-2.5">
+                  <ProvenanceBadge tag={s.provenance_tag} />
+                </td>
+              </tr>
+            ))}
+          </DataTable>
         ) : (
           <EmptyState
             title="No scenarios registered"
             description="Register a scenario JSON on Simulations or submit a disruption-enabled CRN batch on Experiments."
           />
         )}
-      </Panel>
+      </DataPanel>
 
-      <Panel title="Experiment Batches" subtitle="View disruption impact in Policy Comparison or Resilience Analysis">
+      <DataPanel title="Experiment Batches" subtitle="Inspect disruption outcomes in Resilience Analysis">
         {expsQuery.data && expsQuery.data.items.length > 0 ? (
-          <p className="text-xs text-slate-300">
+          <p className="text-xs font-light text-[var(--text-dim)]">
             {expsQuery.data.total} experiment(s) recorded. Open{" "}
-            <Link to="/resilience" className="text-cyan-300 hover:underline">
+            <Link to="/resilience" className="text-white underline underline-offset-4">
               Resilience Analysis
             </Link>{" "}
-            to inspect paired baseline vs. disrupted impacts.
+            to inspect paired baseline vs. disrupted metrics.
           </p>
         ) : (
-          <p className="text-xs text-slate-500">No disruption experiments completed yet.</p>
+          <p className="font-mono-tech text-[11px] text-[var(--text-dimmer)]">
+            No disruption experiments completed yet.
+          </p>
         )}
-      </Panel>
+      </DataPanel>
     </div>
   );
 }

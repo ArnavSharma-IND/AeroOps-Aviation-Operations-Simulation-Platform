@@ -3,14 +3,26 @@ import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { aeroopsApi } from "../api/client";
 import type { DisruptionType, PolicyName } from "../api/types";
-import { ErrorState, Panel, SimulationNotice, StatusBadge } from "../components/ui";
+import {
+  ActionButton,
+  DataPanel,
+  DataTable,
+  ErrorState,
+  PageHeader,
+  SimulationNotice,
+  StatusBadge,
+} from "../components/ui";
 
 const ALL_POLICIES: PolicyName[] = ["FCFS", "Priority", "EDF", "RollingHorizon_CP_SAT"];
 
 export function ExperimentsPage() {
   const queryClient = useQueryClient();
   const [description, setDescription] = useState("CRN policy comparison batch");
-  const [selectedPolicies, setSelectedPolicies] = useState<PolicyName[]>(["FCFS", "Priority", "EDF"]);
+  const [selectedPolicies, setSelectedPolicies] = useState<PolicyName[]>([
+    "FCFS",
+    "Priority",
+    "EDF",
+  ]);
   const [rotations, setRotations] = useState(40);
   const [runways, setRunways] = useState<1 | 2>(1);
   const [replications, setReplications] = useState(5);
@@ -101,35 +113,37 @@ export function ExperimentsPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-slate-100">
-          Experiment Workspace (CRN)
-        </h1>
-        <p className="mt-1 text-xs text-slate-400">
-          Submits paired Common Random Numbers batches via{" "}
-          <code className="font-mono text-cyan-300">POST /api/v1/experiments</code>.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        label="EXPERIMENTS"
+        title="CRN Experiment Workspace"
+        description="Submit paired Common Random Numbers batches through POST /api/v1/experiments."
+      />
 
       <SimulationNotice />
 
-      <Panel title="Configure CRN Batch Experiment">
+      <DataPanel title="Configure CRN Batch Experiment">
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div className="grid gap-3 md:grid-cols-3">
             <div className="md:col-span-2">
-              <label className="mb-1 block text-slate-300" htmlFor="exp-desc">
+              <label
+                className="font-mono-tech mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-[var(--text-dim)]"
+                htmlFor="exp-desc"
+              >
                 Description
               </label>
               <input
                 id="exp-desc"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-[#08101f] px-3 py-2 text-slate-100"
+                className="aero-input"
               />
             </div>
             <div>
-              <label className="mb-1 block text-slate-300" htmlFor="exp-seed">
+              <label
+                className="font-mono-tech mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-[var(--text-dim)]"
+                htmlFor="exp-seed"
+              >
                 Master Seed
               </label>
               <input
@@ -137,13 +151,15 @@ export function ExperimentsPage() {
                 type="number"
                 value={masterSeed}
                 onChange={(e) => setMasterSeed(Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-700 bg-[#08101f] px-3 py-2 text-slate-100"
+                className="aero-input"
               />
             </div>
           </div>
 
           <div>
-            <span className="mb-1.5 block text-slate-300">Policies (Paired CRN)</span>
+            <span className="font-mono-tech mb-2 block text-[10px] uppercase tracking-[0.2em] text-[var(--text-dim)]">
+              Policies (Paired CRN)
+            </span>
             <div className="flex flex-wrap gap-2">
               {ALL_POLICIES.map((p) => {
                 const active = selectedPolicies.includes(p);
@@ -152,10 +168,10 @@ export function ExperimentsPage() {
                     key={p}
                     type="button"
                     onClick={() => togglePolicy(p)}
-                    className={`rounded-lg border px-3 py-1.5 font-medium transition ${
+                    className={`font-mono-tech border px-3.5 py-2 text-[11px] uppercase tracking-[0.16em] transition-colors ${
                       active
-                        ? "border-cyan-500/40 bg-cyan-500/15 text-cyan-200"
-                        : "border-slate-700 bg-[#08101f] text-slate-400 hover:text-slate-200"
+                        ? "border-white bg-white text-black"
+                        : "border-[var(--line)] bg-black text-[var(--text-dim)] hover:border-[var(--line-strong)] hover:text-white"
                     }`}
                   >
                     {p}
@@ -167,7 +183,10 @@ export function ExperimentsPage() {
 
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <div>
-              <label className="mb-1 block text-slate-300" htmlFor="exp-rot">
+              <label
+                className="font-mono-tech mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-[var(--text-dim)]"
+                htmlFor="exp-rot"
+              >
                 Rotations (×2 flights)
               </label>
               <input
@@ -177,25 +196,31 @@ export function ExperimentsPage() {
                 max={150}
                 value={rotations}
                 onChange={(e) => setRotations(Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-700 bg-[#08101f] px-3 py-2 text-slate-100"
+                className="aero-input"
               />
             </div>
             <div>
-              <label className="mb-1 block text-slate-300" htmlFor="exp-rwy">
+              <label
+                className="font-mono-tech mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-[var(--text-dim)]"
+                htmlFor="exp-rwy"
+              >
                 Runways
               </label>
               <select
                 id="exp-rwy"
                 value={runways}
                 onChange={(e) => setRunways(Number(e.target.value) as 1 | 2)}
-                className="w-full rounded-lg border border-slate-700 bg-[#08101f] px-3 py-2 text-slate-100"
+                className="aero-input"
               >
                 <option value={1}>1</option>
                 <option value={2}>2</option>
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-slate-300" htmlFor="exp-rep">
+              <label
+                className="font-mono-tech mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-[var(--text-dim)]"
+                htmlFor="exp-rep"
+              >
                 Replications
               </label>
               <input
@@ -205,11 +230,14 @@ export function ExperimentsPage() {
                 max={100}
                 value={replications}
                 onChange={(e) => setReplications(Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-700 bg-[#08101f] px-3 py-2 text-slate-100"
+                className="aero-input"
               />
             </div>
             <div>
-              <label className="mb-1 block text-slate-300" htmlFor="exp-jit">
+              <label
+                className="font-mono-tech mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-[var(--text-dim)]"
+                htmlFor="exp-jit"
+              >
                 Arrival Jitter σ (min)
               </label>
               <input
@@ -220,26 +248,27 @@ export function ExperimentsPage() {
                 step="0.5"
                 value={jitter}
                 onChange={(e) => setJitter(Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-700 bg-[#08101f] px-3 py-2 text-slate-100"
+                className="aero-input"
               />
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-[#08101f] p-3.5">
-            <label className="flex items-center gap-2 text-slate-200">
+          <div className="border border-[var(--line)] bg-black p-4">
+            <label className="font-mono-tech flex items-center gap-2.5 text-[11px] uppercase tracking-[0.16em] text-white">
               <input
                 type="checkbox"
                 checked={enableDisruption}
                 onChange={(e) => setEnableDisruption(e.target.checked)}
+                className="accent-white"
               />
               Include controlled disruption &amp; resilience metrics
             </label>
             {enableDisruption && (
-              <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+              <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
                 <select
                   value={disruptionType}
                   onChange={(e) => setDisruptionType(e.target.value as DisruptionType)}
-                  className="rounded-lg border border-slate-700 bg-[#0b1426] px-2.5 py-1.5 text-slate-100"
+                  className="aero-input"
                   aria-label="Disruption type"
                 >
                   <option value="RUNWAY_CLOSURE">RUNWAY_CLOSURE</option>
@@ -254,7 +283,7 @@ export function ExperimentsPage() {
                   onChange={(e) => setDisStart(Number(e.target.value))}
                   placeholder="Start (min)"
                   aria-label="Disruption start minute"
-                  className="rounded-lg border border-slate-700 bg-[#0b1426] px-2.5 py-1.5 text-slate-100"
+                  className="aero-input"
                 />
                 <input
                   type="number"
@@ -263,7 +292,7 @@ export function ExperimentsPage() {
                   onChange={(e) => setDisDuration(Number(e.target.value))}
                   placeholder="Duration (min)"
                   aria-label="Disruption duration minute"
-                  className="rounded-lg border border-slate-700 bg-[#0b1426] px-2.5 py-1.5 text-slate-100"
+                  className="aero-input"
                 />
                 <input
                   type="number"
@@ -273,7 +302,7 @@ export function ExperimentsPage() {
                   onChange={(e) => setDisSeverity(Number(e.target.value))}
                   placeholder="Severity"
                   aria-label="Disruption severity"
-                  className="rounded-lg border border-slate-700 bg-[#0b1426] px-2.5 py-1.5 text-slate-100"
+                  className="aero-input"
                 />
               </div>
             )}
@@ -281,71 +310,62 @@ export function ExperimentsPage() {
 
           {formError && <ErrorState message={formError} />}
 
-          <button
-            type="submit"
-            disabled={submitMutation.isPending}
-            className="rounded-lg border border-cyan-500/40 bg-cyan-500/20 px-5 py-2 font-medium text-cyan-100 hover:bg-cyan-500/30 disabled:opacity-50"
-          >
+          <ActionButton type="submit" disabled={submitMutation.isPending}>
             {submitMutation.isPending ? "Submitting..." : "Submit CRN Experiment"}
-          </button>
+          </ActionButton>
         </form>
-      </Panel>
+      </DataPanel>
 
-      <Panel title="Experiment Runs" subtitle="Select a completed experiment in Policy Comparison or Resilience Analysis">
+      <DataPanel
+        title="Experiment Runs"
+        subtitle="Open completed runs in Policy Comparison or Resilience Analysis"
+      >
         {expsQuery.data && expsQuery.data.items.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-800 text-[11px] uppercase text-slate-400">
-                <tr>
-                  <th className="py-2 pr-3">Experiment ID</th>
-                  <th className="py-2 pr-3">Policies</th>
-                  <th className="py-2 pr-3">Reps</th>
-                  <th className="py-2 pr-3">Seed</th>
-                  <th className="py-2 pr-3">Status</th>
-                  <th className="py-2">Links</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60">
-                {expsQuery.data.items.map((e) => (
-                  <tr key={e.experiment_id}>
-                    <td className="py-2 pr-3 font-mono text-slate-200">{e.experiment_id}</td>
-                    <td className="py-2 pr-3 text-slate-300">{e.policy_names.join(", ")}</td>
-                    <td className="py-2 pr-3 tabular-nums text-slate-400">{e.num_replications}</td>
-                    <td className="py-2 pr-3 tabular-nums text-slate-400">{e.master_seed}</td>
-                    <td className="py-2 pr-3">
-                      <StatusBadge status={e.status} />
-                    </td>
-                    <td className="py-2 space-x-3">
-                      {e.status === "COMPLETED" ? (
-                        <>
-                          <Link
-                            to={`/comparison?exp=${encodeURIComponent(e.experiment_id)}`}
-                            className="text-cyan-300 hover:underline"
-                          >
-                            Compare
-                          </Link>
-                          <Link
-                            to={`/resilience?exp=${encodeURIComponent(e.experiment_id)}`}
-                            className="text-amber-300 hover:underline"
-                          >
-                            Resilience
-                          </Link>
-                        </>
-                      ) : e.error_message ? (
-                        <span className="text-rose-300">{e.error_message}</span>
-                      ) : (
-                        <span className="text-slate-500">—</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable headers={["Experiment ID", "Policies", "Reps", "Seed", "Status", "Links"]}>
+            {expsQuery.data.items.map((e) => (
+              <tr key={e.experiment_id} className="transition-colors hover:bg-[var(--fill-ghost)]">
+                <td className="py-2.5 pr-4 text-white">{e.experiment_id}</td>
+                <td className="py-2.5 pr-4 text-[var(--text-dim)]">{e.policy_names.join(", ")}</td>
+                <td className="py-2.5 pr-4 tabular-nums text-[var(--text-dimmer)]">
+                  {e.num_replications}
+                </td>
+                <td className="py-2.5 pr-4 tabular-nums text-[var(--text-dimmer)]">
+                  {e.master_seed}
+                </td>
+                <td className="py-2.5 pr-4">
+                  <StatusBadge status={e.status} />
+                </td>
+                <td className="space-x-4 py-2.5">
+                  {e.status === "COMPLETED" ? (
+                    <>
+                      <Link
+                        to={`/comparison?exp=${encodeURIComponent(e.experiment_id)}`}
+                        className="text-white underline underline-offset-4 hover:text-[var(--text-dim)]"
+                      >
+                        COMPARE
+                      </Link>
+                      <Link
+                        to={`/resilience?exp=${encodeURIComponent(e.experiment_id)}`}
+                        className="text-[var(--text-dim)] underline underline-offset-4 hover:text-white"
+                      >
+                        RESILIENCE
+                      </Link>
+                    </>
+                  ) : e.error_message ? (
+                    <span className="text-[var(--text-dim)]">{e.error_message}</span>
+                  ) : (
+                    <span className="text-[var(--text-dimmer)]">—</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </DataTable>
         ) : (
-          <p className="text-xs text-slate-500">No experiments submitted yet.</p>
+          <p className="font-mono-tech text-[11px] text-[var(--text-dimmer)]">
+            No experiments submitted yet.
+          </p>
         )}
-      </Panel>
+      </DataPanel>
     </div>
   );
 }

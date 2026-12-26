@@ -11,13 +11,17 @@ import {
 } from "recharts";
 import { aeroopsApi } from "../api/client";
 import {
+  ChartContainer,
+  DataPanel,
+  DataTable,
+  ECHOID_CHART_TOOLTIP,
   EmptyState,
   ErrorState,
   LoadingState,
-  Panel,
+  MetricDisplay,
+  PageHeader,
   ProvenanceBadge,
   SimulationNotice,
-  StatCard,
   StatusBadge,
 } from "../components/ui";
 
@@ -44,33 +48,29 @@ export function OverviewPage() {
 
   const utilData = metrics
     ? [
-        { name: "Runways", pct: Number((metrics.runway_utilisation * 100).toFixed(1)) },
-        { name: "Stands", pct: Number((metrics.stand_utilisation * 100).toFixed(1)) },
-        { name: "Crew Pool", pct: Number((metrics.crew_utilisation * 100).toFixed(1)) },
+        { name: "RUNWAYS", pct: Number((metrics.runway_utilisation * 100).toFixed(1)) },
+        { name: "STANDS", pct: Number((metrics.stand_utilisation * 100).toFixed(1)) },
+        { name: "CREW POOL", pct: Number((metrics.crew_utilisation * 100).toFixed(1)) },
       ]
     : [];
 
   const delayData = metrics
     ? [
-        { name: "Arrival Mean", min: Number(metrics.mean_arrival_delay_min.toFixed(2)) },
-        { name: "Departure Mean", min: Number(metrics.mean_departure_delay_min.toFixed(2)) },
-        { name: "Overall Mean", min: Number(metrics.mean_delay_min.toFixed(2)) },
+        { name: "ARR MEAN", min: Number(metrics.mean_arrival_delay_min.toFixed(2)) },
+        { name: "DEP MEAN", min: Number(metrics.mean_departure_delay_min.toFixed(2)) },
+        { name: "MEAN", min: Number(metrics.mean_delay_min.toFixed(2)) },
         { name: "P95", min: Number(metrics.p95_delay_min.toFixed(2)) },
-        { name: "Max", min: Number(metrics.max_delay_min.toFixed(2)) },
+        { name: "MAX", min: Number(metrics.max_delay_min.toFixed(2)) },
       ]
     : [];
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-slate-100">
-          Operations Overview
-        </h1>
-        <p className="mt-1 text-xs text-slate-400">
-          Live summary of persisted AeroOps simulation runs and CRN experiments via{" "}
-          <code className="font-mono text-cyan-300">/api/v1</code>.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        label="OVERVIEW"
+        title="Operations Overview"
+        description="Live summary of persisted AeroOps simulation runs and CRN experiments retrieved from /api/v1."
+      />
 
       <SimulationNotice />
 
@@ -89,93 +89,79 @@ export function OverviewPage() {
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
-            <StatCard
+            <MetricDisplay
               label="Total Flights"
               value={metrics ? metrics.total_flights : "—"}
-              hint={latestCompleted ? latestCompleted.simulation_id : "No completed run"}
-              accent="slate"
+              hint={latestCompleted ? latestCompleted.simulation_id : "NO COMPLETED RUN"}
             />
-            <StatCard
+            <MetricDisplay
               label="Completed"
               value={metrics ? metrics.completed_arrivals + metrics.completed_departures : "—"}
-              hint={metrics ? `${metrics.cancelled_count} canc · ${metrics.diverted_count} div` : undefined}
-              accent="emerald"
+              hint={
+                metrics
+                  ? `${metrics.cancelled_count} CANC · ${metrics.diverted_count} DIV`
+                  : undefined
+              }
             />
-            <StatCard
+            <MetricDisplay
               label="Mean Delay"
               value={metrics ? metrics.mean_delay_min.toFixed(2) : "—"}
               unit="min"
-              accent="cyan"
             />
-            <StatCard
+            <MetricDisplay
               label="P95 Delay"
               value={metrics ? metrics.p95_delay_min.toFixed(2) : "—"}
               unit="min"
-              accent="amber"
             />
-            <StatCard
+            <MetricDisplay
               label="Sim Runs"
               value={simsQuery.data?.total ?? 0}
-              hint={`${completedSims} completed · ${failedSims} failed`}
-              accent="slate"
+              hint={`${completedSims} COMPLETED · ${failedSims} FAILED`}
             />
-            <StatCard
+            <MetricDisplay
               label="Experiments"
               value={expsQuery.data?.total ?? 0}
-              hint="CRN batches"
-              accent="cyan"
+              hint="CRN BATCHES"
             />
           </div>
 
           {metrics ? (
             <div className="grid gap-5 lg:grid-cols-2">
-              <Panel
-                title="Delay Profile (Latest Completed Run)"
-                subtitle={`${latestCompleted?.simulation_id} · ${latestCompleted?.policy_name} · seed ${latestCompleted?.seed}`}
+              <DataPanel
+                title="Delay Profile — Latest Completed Run"
+                subtitle={`${latestCompleted?.simulation_id} · ${latestCompleted?.policy_name} · SEED ${latestCompleted?.seed}`}
                 action={<ProvenanceBadge tag="SIMULATION_OUTPUT" />}
               >
-                <div className="h-60">
+                <ChartContainer heightClass="h-60">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={delayData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                      <XAxis dataKey="name" tick={{ fill: "#94a3b8", fontSize: 11 }} />
-                      <YAxis tick={{ fill: "#94a3b8", fontSize: 11 }} unit="m" />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: "#0b1426",
-                          border: "1px solid #334155",
-                          fontSize: 12,
-                        }}
-                      />
-                      <Bar dataKey="min" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                      <CartesianGrid strokeDasharray="2 4" stroke="rgba(255,255,255,0.08)" vertical={false} />
+                      <XAxis dataKey="name" tick={{ fill: "rgba(255,255,255,0.55)", fontSize: 10, fontFamily: "JetBrains Mono" }} axisLine={{ stroke: "rgba(255,255,255,0.14)" }} tickLine={false} />
+                      <YAxis tick={{ fill: "rgba(255,255,255,0.45)", fontSize: 10, fontFamily: "JetBrains Mono" }} axisLine={false} tickLine={false} unit="m" />
+                      <Tooltip contentStyle={ECHOID_CHART_TOOLTIP} cursor={{ fill: "rgba(255,255,255,0.04)" }} />
+                      <Bar dataKey="min" name="Delay (min)" fill="#ffffff" />
                     </BarChart>
                   </ResponsiveContainer>
-                </div>
-              </Panel>
+                </ChartContainer>
+              </DataPanel>
 
-              <Panel
-                title="Resource Utilisation (Latest Completed Run)"
+              <DataPanel
+                title="Resource Utilisation — Latest Completed Run"
                 subtitle="Fraction of nominal operating window occupied"
                 action={<ProvenanceBadge tag="SIMULATION_OUTPUT" />}
               >
-                <div className="h-60">
+                <ChartContainer heightClass="h-60">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={utilData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                      <XAxis dataKey="name" tick={{ fill: "#94a3b8", fontSize: 11 }} />
-                      <YAxis domain={[0, 100]} tick={{ fill: "#94a3b8", fontSize: 11 }} unit="%" />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: "#0b1426",
-                          border: "1px solid #334155",
-                          fontSize: 12,
-                        }}
-                      />
-                      <Bar dataKey="pct" fill="#22d3ee" radius={[4, 4, 0, 0]} />
+                      <CartesianGrid strokeDasharray="2 4" stroke="rgba(255,255,255,0.08)" vertical={false} />
+                      <XAxis dataKey="name" tick={{ fill: "rgba(255,255,255,0.55)", fontSize: 10, fontFamily: "JetBrains Mono" }} axisLine={{ stroke: "rgba(255,255,255,0.14)" }} tickLine={false} />
+                      <YAxis domain={[0, 100]} tick={{ fill: "rgba(255,255,255,0.45)", fontSize: 10, fontFamily: "JetBrains Mono" }} axisLine={false} tickLine={false} unit="%" />
+                      <Tooltip contentStyle={ECHOID_CHART_TOOLTIP} cursor={{ fill: "rgba(255,255,255,0.04)" }} />
+                      <Bar dataKey="pct" name="Utilisation (%)" fill="rgba(255,255,255,0.72)" />
                     </BarChart>
                   </ResponsiveContainer>
-                </div>
-              </Panel>
+                </ChartContainer>
+              </DataPanel>
             </div>
           ) : (
             <EmptyState
@@ -184,7 +170,7 @@ export function OverviewPage() {
               action={
                 <Link
                   to="/simulations"
-                  className="rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-4 py-2 text-xs font-medium text-cyan-200 hover:bg-cyan-500/25"
+                  className="font-mono-tech inline-flex border border-[var(--line-strong)] bg-[var(--fill-solid)] px-5 py-2.5 text-[11px] uppercase tracking-[0.2em] text-white transition-colors hover:border-white hover:bg-white hover:text-black"
                 >
                   Launch First Simulation
                 </Link>
@@ -193,69 +179,51 @@ export function OverviewPage() {
           )}
 
           <div className="grid gap-5 lg:grid-cols-2">
-            <Panel title="Recent Simulations" subtitle="Latest execution records">
+            <DataPanel title="Recent Simulations" subtitle="Latest execution records">
               {simsQuery.data && simsQuery.data.items.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="border-b border-slate-800 text-[11px] uppercase text-slate-400">
-                      <tr>
-                        <th className="py-2 pr-3">ID</th>
-                        <th className="py-2 pr-3">Policy</th>
-                        <th className="py-2 pr-3">Seed</th>
-                        <th className="py-2">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-800/60">
-                      {simsQuery.data.items.slice(0, 6).map((s) => (
-                        <tr key={s.simulation_id}>
-                          <td className="py-2 pr-3 font-mono text-slate-200">{s.simulation_id}</td>
-                          <td className="py-2 pr-3 text-slate-300">{s.policy_name}</td>
-                          <td className="py-2 pr-3 tabular-nums text-slate-400">{s.seed}</td>
-                          <td className="py-2">
-                            <StatusBadge status={s.status} />
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <DataTable headers={["ID", "Policy", "Seed", "Status"]}>
+                  {simsQuery.data.items.slice(0, 6).map((s) => (
+                    <tr key={s.simulation_id} className="transition-colors hover:bg-[var(--fill-ghost)]">
+                      <td className="py-2.5 pr-4 text-white">{s.simulation_id}</td>
+                      <td className="py-2.5 pr-4 text-[var(--text-dim)]">{s.policy_name}</td>
+                      <td className="py-2.5 pr-4 tabular-nums text-[var(--text-dimmer)]">{s.seed}</td>
+                      <td className="py-2.5">
+                        <StatusBadge status={s.status} />
+                      </td>
+                    </tr>
+                  ))}
+                </DataTable>
               ) : (
-                <p className="text-xs text-slate-500">No simulation runs recorded yet.</p>
+                <p className="font-mono-tech text-[11px] text-[var(--text-dimmer)]">
+                  No simulation runs recorded yet.
+                </p>
               )}
-            </Panel>
+            </DataPanel>
 
-            <Panel title="Recent Experiments" subtitle="CRN batch runs">
+            <DataPanel title="Recent Experiments" subtitle="CRN batch runs">
               {expsQuery.data && expsQuery.data.items.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="border-b border-slate-800 text-[11px] uppercase text-slate-400">
-                      <tr>
-                        <th className="py-2 pr-3">ID</th>
-                        <th className="py-2 pr-3">Policies</th>
-                        <th className="py-2 pr-3">Reps</th>
-                        <th className="py-2">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-800/60">
-                      {expsQuery.data.items.slice(0, 6).map((e) => (
-                        <tr key={e.experiment_id}>
-                          <td className="py-2 pr-3 font-mono text-slate-200">{e.experiment_id}</td>
-                          <td className="py-2 pr-3 text-slate-300">{e.policy_names.join(", ")}</td>
-                          <td className="py-2 pr-3 tabular-nums text-slate-400">
-                            {e.num_replications}
-                          </td>
-                          <td className="py-2">
-                            <StatusBadge status={e.status} />
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <DataTable headers={["ID", "Policies", "Reps", "Status"]}>
+                  {expsQuery.data.items.slice(0, 6).map((e) => (
+                    <tr key={e.experiment_id} className="transition-colors hover:bg-[var(--fill-ghost)]">
+                      <td className="py-2.5 pr-4 text-white">{e.experiment_id}</td>
+                      <td className="py-2.5 pr-4 text-[var(--text-dim)]">
+                        {e.policy_names.join(", ")}
+                      </td>
+                      <td className="py-2.5 pr-4 tabular-nums text-[var(--text-dimmer)]">
+                        {e.num_replications}
+                      </td>
+                      <td className="py-2.5">
+                        <StatusBadge status={e.status} />
+                      </td>
+                    </tr>
+                  ))}
+                </DataTable>
               ) : (
-                <p className="text-xs text-slate-500">No experiments recorded yet.</p>
+                <p className="font-mono-tech text-[11px] text-[var(--text-dimmer)]">
+                  No experiments recorded yet.
+                </p>
               )}
-            </Panel>
+            </DataPanel>
           </div>
         </>
       )}

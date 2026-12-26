@@ -2,10 +2,12 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { aeroopsApi } from "../api/client";
 import {
+  DataPanel,
   EmptyState,
   ErrorState,
   LoadingState,
-  Panel,
+  MetricDisplay,
+  PageHeader,
   ProvenanceBadge,
   SimulationNotice,
 } from "../components/ui";
@@ -30,36 +32,32 @@ export function AirportOpsPage() {
   const disruptions = detailQuery.data?.config_json.disruptions ?? [];
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-100">
-            Airport Operations Schematic
-          </h1>
-          <p className="mt-1 text-xs text-slate-400">
-            Simplified resource topology rendered from persisted scenario configurations.
-          </p>
-        </div>
-
-        {scenariosQuery.data && scenariosQuery.data.items.length > 0 && (
-          <select
-            value={activeId}
-            onChange={(e) => setSelectedScenarioId(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-[#0b1426] px-3 py-1.5 text-xs text-slate-200"
-            aria-label="Select scenario"
-          >
-            {scenariosQuery.data.items.map((s) => (
-              <option key={s.scenario_id} value={s.scenario_id}>
-                {s.scenario_id} ({s.num_flights} flights)
-              </option>
-            ))}
-          </select>
-        )}
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        label="AIRPORT OPERATIONS"
+        title="Airport Operations Schematic"
+        description="Simplified resource topology rendered strictly from persisted scenario configurations."
+        action={
+          scenariosQuery.data && scenariosQuery.data.items.length > 0 ? (
+            <select
+              value={activeId}
+              onChange={(e) => setSelectedScenarioId(e.target.value)}
+              className="aero-input w-auto min-w-[220px]"
+              aria-label="Select scenario"
+            >
+              {scenariosQuery.data.items.map((s) => (
+                <option key={s.scenario_id} value={s.scenario_id}>
+                  {s.scenario_id} ({s.num_flights} flights)
+                </option>
+              ))}
+            </select>
+          ) : undefined
+        }
+      />
 
       <SimulationNotice>
-        Schematic simulation model only — NOT real-time airport surveillance, radar, or ATC
-        movement control.
+        SCHEMATIC SIMULATION MODEL ONLY — NOT REAL-TIME AIRPORT SURVEILLANCE, RADAR, OR ATC
+        MOVEMENT CONTROL.
       </SimulationNotice>
 
       {scenariosQuery.isError && <ErrorState message={(scenariosQuery.error as Error).message} />}
@@ -73,76 +71,79 @@ export function AirportOpsPage() {
         />
       ) : (
         <div className="grid gap-5 lg:grid-cols-3">
-          <Panel
+          <DataPanel
             title="Runways"
-            subtitle={`Airport ID: ${airport.airport_id}`}
+            subtitle={`AIRPORT ID · ${airport.airport_id}`}
             action={<ProvenanceBadge tag="MODEL_ASSUMPTION" />}
             className="lg:col-span-2"
           >
             <div className="space-y-3">
               {airport.runways.map((r) => {
-                const hit = disruptions.some((d) =>
-                  d.target_resource_ids.includes(r.runway_id) ||
-                  d.target_resource_ids.includes("ALL")
+                const hit = disruptions.some(
+                  (d) =>
+                    d.target_resource_ids.includes(r.runway_id) ||
+                    d.target_resource_ids.includes("ALL")
                 );
                 return (
                   <div
                     key={r.runway_id}
-                    className={`rounded-lg border p-4 ${
+                    className={`border p-4 ${
                       hit
-                        ? "border-amber-500/40 bg-amber-500/5"
-                        : "border-slate-700/80 bg-[#08101f]"
+                        ? "border-white bg-[var(--surface-elevated)]"
+                        : "border-[var(--line)] bg-black"
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-sm font-semibold text-slate-100">
+                      <span className="font-mono-tech text-sm font-normal tracking-[0.14em] text-white">
                         {r.runway_id}
                       </span>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                        className={`font-mono-tech border px-2 py-0.5 text-[10px] uppercase tracking-[0.16em] ${
                           hit
-                            ? "bg-amber-500/20 text-amber-300"
-                            : "bg-emerald-500/15 text-emerald-300"
+                            ? "border-white bg-white text-black"
+                            : "border-[var(--line)] text-[var(--text-dim)]"
                         }`}
                       >
                         {hit ? "DISRUPTION CONFIGURED" : r.mode}
                       </span>
                     </div>
-                    <div className="mt-3 flex items-center gap-2">
-                      <div className="h-3 flex-1 rounded border border-dashed border-slate-600 bg-slate-900/80" />
-                    </div>
-                    <div className="mt-2 flex flex-wrap gap-4 text-[11px] text-slate-400">
-                      <span>Arrival ROT: {r.rot_arrival_min} min</span>
-                      <span>Departure ROT: {r.rot_departure_min} min</span>
-                      <span>Headway: {airport.fixed_headway_min} min</span>
+                    <div className="my-3 h-2.5 w-full border border-dashed border-[var(--line-strong)] bg-[var(--surface)]" />
+                    <div className="font-mono-tech flex flex-wrap gap-6 text-[11px] font-light text-[var(--text-dim)]">
+                      <span>ARR ROT: {r.rot_arrival_min} MIN</span>
+                      <span>DEP ROT: {r.rot_departure_min} MIN</span>
+                      <span>HEADWAY: {airport.fixed_headway_min} MIN</span>
                     </div>
                   </div>
                 );
               })}
             </div>
-          </Panel>
+          </DataPanel>
 
-          <Panel
+          <DataPanel
             title="Ground Handling Crew Pool"
             subtitle="Aggregate MVP resource (D4)"
             action={<ProvenanceBadge tag="MODEL_ASSUMPTION" />}
           >
-            <div className="text-3xl font-semibold tabular-nums text-cyan-300">
-              {airport.crew_pool_capacity}
-            </div>
-            <p className="mt-1 text-xs text-slate-400">
-              Concurrent crew units available across active turnaround DAG tasks (deboard, clean,
-              refuel, baggage, catering, boarding, pushback).
+            <MetricDisplay
+              label="Concurrent Crew Units"
+              value={airport.crew_pool_capacity}
+              unit="units"
+            />
+            <p className="mt-4 text-xs font-light leading-relaxed text-[var(--text-dim)]">
+              Shared pool supporting active turnaround DAG tasks (deboard, clean, refuel, baggage,
+              catering, boarding, pushback).
             </p>
-            <div className="mt-4 rounded-lg border border-slate-800 bg-[#08101f] p-3 text-[11px] text-slate-400">
-              <div className="font-medium text-slate-300">Turnaround DAG (D5)</div>
-              <p className="mt-1 font-mono text-[10px] text-cyan-200">
-                Deboard → {"{Clean, Fuel, Bag, Cater}"} → Boarding → Pushback
+            <div className="mt-4 border border-[var(--line)] bg-black p-3.5">
+              <div className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[var(--text-dimmer)]">
+                Turnaround DAG (D5)
+              </div>
+              <p className="font-mono-tech mt-1.5 text-[10px] font-light text-white">
+                DEBOARD → {"{CLEAN, FUEL, BAG, CATER}"} → BOARDING → PUSHBACK
               </p>
             </div>
-          </Panel>
+          </DataPanel>
 
-          <Panel
+          <DataPanel
             title="Parking Stands & Gates"
             subtitle={`${airport.stands.length} configured stands with class compatibility`}
             className="lg:col-span-3"
@@ -159,25 +160,25 @@ export function AirportOpsPage() {
                 return (
                   <div
                     key={st.stand_id}
-                    className={`rounded-lg border p-3 text-center ${
+                    className={`border p-3 text-center transition-colors ${
                       closed
-                        ? "border-amber-500/40 bg-amber-500/10"
+                        ? "border-white bg-[var(--surface-elevated)]"
                         : isWide
-                        ? "border-cyan-500/30 bg-cyan-500/5"
-                        : "border-slate-700/80 bg-[#08101f]"
+                        ? "border-[var(--line-strong)] bg-[var(--fill-ghost)]"
+                        : "border-[var(--line)] bg-black"
                     }`}
                   >
-                    <div className="font-mono text-xs font-semibold text-slate-100">
+                    <div className="font-mono-tech text-xs font-normal tracking-[0.1em] text-white">
                       {st.stand_id}
                     </div>
-                    <div className="mt-1 text-[10px] text-slate-400">
+                    <div className="font-mono-tech mt-1 text-[10px] font-light uppercase tracking-[0.12em] text-[var(--text-dimmer)]">
                       {st.allowed_classes.join(" / ")}
                     </div>
                   </div>
                 );
               })}
             </div>
-          </Panel>
+          </DataPanel>
         </div>
       )}
     </div>

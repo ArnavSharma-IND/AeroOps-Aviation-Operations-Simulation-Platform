@@ -13,9 +13,13 @@ import {
 } from "recharts";
 import { aeroopsApi } from "../api/client";
 import {
+  ChartContainer,
+  DataPanel,
+  DataTable,
+  ECHOID_CHART_TOOLTIP,
   EmptyState,
   LoadingState,
-  Panel,
+  PageHeader,
   ProvenanceBadge,
   SimulationNotice,
 } from "../components/ui";
@@ -48,36 +52,33 @@ export function PolicyComparisonPage() {
   }));
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-100">
-            Policy Comparison
-          </h1>
-          <p className="mt-1 text-xs text-slate-400">
-            Paired CRN comparison across Mean, P95, Max delay, and Holm-Bonferroni adjusted tests.
-          </p>
-        </div>
-
-        {completedExps.length > 0 && (
-          <select
-            value={activeExpId}
-            onChange={(e) => setSelectedExp(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-[#0b1426] px-3 py-1.5 text-xs text-slate-200"
-            aria-label="Select completed experiment"
-          >
-            {completedExps.map((e) => (
-              <option key={e.experiment_id} value={e.experiment_id}>
-                {e.experiment_id} ({e.num_replications} reps)
-              </option>
-            ))}
-          </select>
-        )}
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        label="RESEARCH · RQ2"
+        title="Policy Comparison"
+        description="Paired CRN comparison across Mean, P95, Max delay, unadjusted 95% Student-t CIs, Cohen's d_z, and Holm-Bonferroni adjusted Wilcoxon p-values."
+        action={
+          completedExps.length > 0 ? (
+            <select
+              value={activeExpId}
+              onChange={(e) => setSelectedExp(e.target.value)}
+              className="aero-input w-auto min-w-[220px]"
+              aria-label="Select completed experiment"
+            >
+              {completedExps.map((e) => (
+                <option key={e.experiment_id} value={e.experiment_id}>
+                  {e.experiment_id} ({e.num_replications} reps)
+                </option>
+              ))}
+            </select>
+          ) : undefined
+        }
+      />
 
       <SimulationNotice>
-        Statistical p-values reflect paired tests across synthetic CRN replications only — they do
-        not establish practical significance or real-world empirical superiority.
+        95% CIs are unadjusted pairwise Student-t intervals. Holm-Bonferroni adjustment is applied
+        to Wilcoxon signed-rank p-values only. Statistical significance reflects synthetic CRN
+        replications — not real-world empirical superiority.
       </SimulationNotice>
 
       {resultQuery.isLoading ? (
@@ -89,79 +90,76 @@ export function PolicyComparisonPage() {
         />
       ) : (
         <>
-          <Panel
+          <DataPanel
             title="Mean, P95 & Max Flight Delay (min)"
-            subtitle={`Experiment: ${activeExpId}`}
+            subtitle={`EXPERIMENT · ${activeExpId}`}
             action={<ProvenanceBadge tag="SIMULATION_OUTPUT" />}
           >
-            <div className="h-72">
+            <ChartContainer heightClass="h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                  <XAxis dataKey="label" tick={{ fill: "#94a3b8", fontSize: 10 }} />
-                  <YAxis tick={{ fill: "#94a3b8", fontSize: 11 }} unit="m" />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "#0b1426",
-                      border: "1px solid #334155",
-                      fontSize: 12,
-                    }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar dataKey="meanDelay" name="Mean Delay (min)" fill="#22d3ee" radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="p95Delay" name="P95 Delay (min)" fill="#f59e0b" radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="maxDelay" name="Max Delay (min)" fill="#f43f5e" radius={[3, 3, 0, 0]} />
+                  <CartesianGrid strokeDasharray="2 4" stroke="rgba(255,255,255,0.08)" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fill: "rgba(255,255,255,0.55)", fontSize: 10, fontFamily: "JetBrains Mono" }} axisLine={{ stroke: "rgba(255,255,255,0.14)" }} tickLine={false} />
+                  <YAxis tick={{ fill: "rgba(255,255,255,0.45)", fontSize: 10, fontFamily: "JetBrains Mono" }} axisLine={false} tickLine={false} unit="m" />
+                  <Tooltip contentStyle={ECHOID_CHART_TOOLTIP} cursor={{ fill: "rgba(255,255,255,0.04)" }} />
+                  <Legend wrapperStyle={{ fontSize: 10, fontFamily: "JetBrains Mono" }} />
+                  <Bar dataKey="meanDelay" name="Mean Delay (min)" fill="#ffffff" />
+                  <Bar dataKey="p95Delay" name="P95 Delay (min)" fill="rgba(255,255,255,0.56)" />
+                  <Bar dataKey="maxDelay" name="Max Delay (min)" fill="rgba(255,255,255,0.28)" />
                 </BarChart>
               </ResponsiveContainer>
-            </div>
-          </Panel>
+            </ChartContainer>
+          </DataPanel>
 
-          <Panel title="Paired Statistical Comparisons" subtitle="Policy A − Policy B with 95% Student-t CI and Holm-Bonferroni adjustment">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-800 text-[11px] uppercase text-slate-400">
-                  <tr>
-                    <th className="py-2 pr-3">Metric</th>
-                    <th className="py-2 pr-3">Comparison</th>
-                    <th className="py-2 pr-3">Mean Diff</th>
-                    <th className="py-2 pr-3">95% CI</th>
-                    <th className="py-2 pr-3">Cohen d_z</th>
-                    <th className="py-2 pr-3">Holm p</th>
-                    <th className="py-2">Sig (α=0.05)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60 tabular-nums">
-                  {comparisons.map((c) => (
-                    <tr key={`${c.metric_name}-${c.policy_a}-${c.policy_b}`}>
-                      <td className="py-2 pr-3 font-mono text-slate-300">{c.metric_name}</td>
-                      <td className="py-2 pr-3 text-slate-200">
-                        {c.policy_a} vs {c.policy_b}
-                      </td>
-                      <td className="py-2 pr-3 text-slate-200">{c.mean_diff.toFixed(3)}</td>
-                      <td className="py-2 pr-3 text-slate-400">
-                        [{c.ci_95_low.toFixed(2)}, {c.ci_95_high.toFixed(2)}]
-                      </td>
-                      <td className="py-2 pr-3 text-slate-400">{c.cohens_dz.toFixed(2)}</td>
-                      <td className="py-2 pr-3 text-slate-300">
-                        {c.holm_adjusted_pvalue != null ? c.holm_adjusted_pvalue.toFixed(4) : "—"}
-                      </td>
-                      <td className="py-2">
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                            c.significant_at_alpha
-                              ? "bg-emerald-500/15 text-emerald-300"
-                              : "bg-slate-800 text-slate-400"
-                          }`}
-                        >
-                          {c.significant_at_alpha ? "Yes" : "No"}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Panel>
+          <DataPanel
+            title="Paired Statistical Comparisons"
+            subtitle="Policy A − Policy B · Unadjusted 95% CI · Holm-Bonferroni Wilcoxon p"
+          >
+            <DataTable
+              headers={[
+                "Metric",
+                "Comparison",
+                "Mean Diff",
+                "Unadj. 95% CI",
+                "Cohen d_z",
+                "Holm p",
+                "Sig (α=0.05)",
+              ]}
+            >
+              {comparisons.map((c) => (
+                <tr
+                  key={`${c.metric_name}-${c.policy_a}-${c.policy_b}`}
+                  className="transition-colors hover:bg-[var(--fill-ghost)]"
+                >
+                  <td className="py-2.5 pr-4 text-[var(--text-dim)]">{c.metric_name}</td>
+                  <td className="py-2.5 pr-4 text-white">
+                    {c.policy_a} vs {c.policy_b}
+                  </td>
+                  <td className="py-2.5 pr-4 tabular-nums text-white">{c.mean_diff.toFixed(3)}</td>
+                  <td className="py-2.5 pr-4 tabular-nums text-[var(--text-dimmer)]">
+                    [{c.ci_95_low.toFixed(2)}, {c.ci_95_high.toFixed(2)}]
+                  </td>
+                  <td className="py-2.5 pr-4 tabular-nums text-[var(--text-dim)]">
+                    {c.cohens_dz.toFixed(2)}
+                  </td>
+                  <td className="py-2.5 pr-4 tabular-nums text-white">
+                    {c.holm_adjusted_pvalue != null ? c.holm_adjusted_pvalue.toFixed(4) : "—"}
+                  </td>
+                  <td className="py-2.5">
+                    <span
+                      className={`border px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] ${
+                        c.significant_at_alpha
+                          ? "border-white bg-white text-black"
+                          : "border-[var(--line)] text-[var(--text-dimmer)]"
+                      }`}
+                    >
+                      {c.significant_at_alpha ? "Yes" : "No"}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </DataTable>
+          </DataPanel>
         </>
       )}
     </div>
