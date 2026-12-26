@@ -348,13 +348,14 @@ describe("AeroOps Cinematic Frontend", () => {
                 mean_diff: 0.0,
                 ci_95_low: 0.0,
                 ci_95_high: 0.0,
-                cohens_dz: 0.0,
-                paired_t_stat: 0.0,
-                paired_t_pvalue: 1.0,
+                cohens_dz: null,
+                paired_t_stat: null,
+                paired_t_pvalue: null,
                 wilcoxon_stat: 0.0,
                 wilcoxon_pvalue: 1.0,
                 holm_adjusted_pvalue: 1.0,
                 significant_at_alpha: false,
+                zero_variance_note: "Zero paired-difference variance.",
                 alpha: 0.05,
               },
             ],
@@ -368,6 +369,7 @@ describe("AeroOps Cinematic Frontend", () => {
 
     renderAt("/comparison");
     expect(await screen.findByText("EDF vs FCFS")).toBeInTheDocument();
+    expect(await screen.findByText("N/A")).toBeInTheDocument();
     expect(await screen.findByText("1.0000")).toBeInTheDocument();
     expect(await screen.findByText("No")).toBeInTheDocument();
   });

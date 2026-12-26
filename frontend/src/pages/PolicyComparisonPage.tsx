@@ -139,8 +139,13 @@ export function PolicyComparisonPage() {
                   <td className="py-2.5 pr-4 tabular-nums text-[var(--text-dimmer)]">
                     [{c.ci_95_low.toFixed(2)}, {c.ci_95_high.toFixed(2)}]
                   </td>
-                  <td className="py-2.5 pr-4 tabular-nums text-[var(--text-dim)]">
-                    {c.cohens_dz.toFixed(2)}
+                  <td
+                    className="py-2.5 pr-4 tabular-nums text-[var(--text-dim)]"
+                    title={c.zero_variance_note ?? undefined}
+                  >
+                    {c.cohens_dz != null && Number.isFinite(c.cohens_dz)
+                      ? c.cohens_dz.toFixed(2)
+                      : "N/A"}
                   </td>
                   <td className="py-2.5 pr-4 tabular-nums text-white">
                     {c.holm_adjusted_pvalue != null ? c.holm_adjusted_pvalue.toFixed(4) : "—"}

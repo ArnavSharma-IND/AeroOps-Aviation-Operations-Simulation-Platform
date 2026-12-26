@@ -88,16 +88,53 @@ def test_paired_comparison_handles_zero_and_nonzero_diffs():
         policy_b="B",
     )
     assert zero_res.mean_diff == 0.0
+    assert zero_res.cohens_dz is None
+    assert zero_res.paired_t_stat is None
+    assert zero_res.paired_t_pvalue is None
+    assert zero_res.zero_variance_note is not None
     assert zero_res.wilcoxon_pvalue == 1.0
 
-    nz_res = paired_comparison(
+    # Constant nonzero difference has zero variance -> d_z & t-test undefined (not spurious).
+    const_res = paired_comparison(
         [1.0, 2.0, 3.0, 4.0, 5.0],
         [3.0, 4.0, 5.0, 6.0, 7.0],
         metric_name="m",
         policy_a="A",
         policy_b="B",
     )
-    assert abs(nz_res.mean_diff - (-2.0)) < 1e-9
+    assert abs(const_res.mean_diff - (-2.0)) < 1e-9
+    assert const_res.cohens_dz is None
+    assert const_res.paired_t_stat is None
+    assert const_res.zero_variance_note is not None
+
+    # Regression: exact IEEE-754 float-noise case from exp-f7c9cc21650b (diffs ~= 0.025).
+    a_vals = [1.73507918, 1.58161593, 1.55949683, 1.83452939, 1.49334778]
+    b_vals = [1.71007918, 1.55661593, 1.53449683, 1.80952939, 1.46834778]
+    reg_res = paired_comparison(
+        a_vals,
+        b_vals,
+        metric_name="disrupted:mean_delay_min",
+        policy_a="Priority",
+        policy_b="FCFS",
+    )
+    assert abs(reg_res.mean_diff - 0.025) < 1e-12
+    assert reg_res.cohens_dz is None
+    assert reg_res.paired_t_stat is None
+    assert reg_res.paired_t_pvalue is None
+    assert reg_res.wilcoxon_pvalue is not None
+    assert abs(reg_res.wilcoxon_pvalue - 0.0625) < 1e-12
+
+    # Non-degenerate paired differences produce finite effect size & t-statistic.
+    var_res = paired_comparison(
+        [1.0, 2.5, 2.8, 4.2, 5.1],
+        [3.0, 4.0, 5.0, 6.0, 7.0],
+        metric_name="m_var",
+        policy_a="A",
+        policy_b="B",
+    )
+    assert var_res.cohens_dz is not None
+    assert var_res.paired_t_stat is not None
+    assert var_res.zero_variance_note is None
 
 
 def test_crn_experiment_runner_deterministic_and_persists_artifacts(tmp_path):

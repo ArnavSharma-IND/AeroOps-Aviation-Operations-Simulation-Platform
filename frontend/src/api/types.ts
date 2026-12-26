@@ -188,13 +188,14 @@ export interface PairedComparison {
   mean_diff: number;
   ci_95_low: number;
   ci_95_high: number;
-  cohens_dz: number;
+  cohens_dz: number | null;
   paired_t_stat: number | null;
   paired_t_pvalue: number | null;
   wilcoxon_stat: number | null;
   wilcoxon_pvalue: number | null;
   holm_adjusted_pvalue: number | null;
   significant_at_alpha: boolean | null;
+  zero_variance_note?: string | null;
   alpha: number;
 }
 
