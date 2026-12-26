@@ -102,7 +102,7 @@ All hypotheses below are explicitly **proposed hypotheses to be tested experimen
 3. **O3 — Fair Policy Benchmarking:** Implement `FCFS`, `Priority`, `EDF`, and `RollingHorizon_CP_SAT` under enforced online information horizons with CRN support.
 4. **O4 — Resilience Quantification:** Operationalise the 4-component resilience vector (`ΔD_peak`, `T_r`, `L_int`, `R_aff`) and bi-objective Pareto reporting (Mean vs. P95 delay).
 5. **O5 — Verification & Structural Validation:** Complete Level 1 (code invariants, queueing sanity checks, determinism) and Level 2 (sensitivity monotonicity, range checks) validation.
-6. **O6 — Reproducible Research Tooling:** Provide a CLI experiment runner first, followed by a thin FastAPI service and React/Plotly control-room dashboard that clearly labels all outputs as simulated.
+6. **O6 — Reproducible Research Tooling:** Provide a CLI experiment runner first, followed by a thin FastAPI service and React/Recharts control-room dashboard that clearly labels all outputs as simulated.
 
 ---
 

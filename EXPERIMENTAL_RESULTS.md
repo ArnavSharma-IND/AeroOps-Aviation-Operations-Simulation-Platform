@@ -25,7 +25,7 @@
 | 180 (360) | 0.667 | 25% | 285.58 | 5710.91 | 95.2% ± 0.5% | 16.66 | 69.83 | **Yes** |
 | 180 (360) | 0.667 | 50% | 285.58 | 11771.42 | 97.6% ± 0.2% | 33.49 | 124.10 | **Yes** |
 
-**Finding (H1):** Reactionary delay exceeds primary delay between `60` and `100` rotations (daily average `ρ ∈ (0.222, 0.370)`; instantaneous Gaussian wave-bank utilisation is substantially higher than the daily average). Increasing runway capacity loss amplifies reactionary share nonlinearly across every demand level tested.
+**Finding (H1 — Model-Conditional):** Within this synthetic single-hub model, Gaussian arrival-bank pattern, fixed `2.0 min` headway, `32`-unit crew pool, and `[120, 300] min` capacity-reduction window, reactionary delay exceeded primary delay between `60` and `100` rotations (daily average `ρ ∈ (0.222, 0.370)`; instantaneous wave-bank utilisation is substantially higher than the daily average). Increasing runway capacity loss amplified reactionary share monotonically across the four tested demand levels. **This interval is conditional on the tested synthetic configuration and must not be interpreted as a universal airport congestion threshold.**
 
 ---
 
@@ -44,6 +44,8 @@
 | `rwy_closure` | `EDF` | 10.50 ± 0.63 | 56.83 ± 2.94 | 70.14 | 59.45 | 0.229 | 0.485 |
 | `rwy_closure` | `Priority` | 11.33 ± 0.78 | 65.73 ± 2.34 | 89.55 | 61.36 | 0.237 | 0.485 |
 | `rwy_closure` | `RollingHorizon_CP_SAT` | 11.18 ± 0.76 | 66.37 ± 5.37 | 91.59 | 60.62 | 0.234 | 0.485 |
+
+**RQ2 Subgroup Evidence Note (`H2b`):** All metrics above are **aggregate policy-level outcomes** across all flights (`outputs/phase8/rq2/replications.parquet`, 240 rows × 32 columns). No per-priority-class (`HIGH`, `STANDARD`, `LOW`) delay columns or per-flight event logs were persisted in the Phase 8 experiment artifacts; therefore, high-priority vs. low-priority trade-offs claimed by the original **H2b** cannot be evaluated from these artifacts.
 
 **RQ2 Resilience Vector Summary (Reactive Dispatch Only; `rwy_closure` vs. paired `baseline`):**
 

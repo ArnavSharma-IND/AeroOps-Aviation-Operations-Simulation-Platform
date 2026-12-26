@@ -34,7 +34,7 @@
 | 6 | Policy comparison experiments executed | **MET** | 240 real CRN runs (30 reps × 2 scenarios × 4 policies; `2,046` CP-SAT solves, `0` fallbacks) |
 | 7 | CRN reproducibility evaluated | **MET** | All 4 policies matched bit-for-bit across independent replay |
 | 8 | Resilience metrics assessed | **MET** | 4 independent metrics computed on `30/30` recovered replications |
-| 9 | Research questions evidence-based | **PARTIALLY COMPLETED** | **RQ1** (H1 supported) & **RQ2** (H2b supported, H2a falsified) complete; **RQ3** true pre-arrival proactive resequencing **DEFERRED** |
+| 9 | Research questions evidence-based | **PARTIALLY COMPLETED** | **RQ1** (H1 conditionally supported within synthetic config) & **RQ2** (H2a falsified; original **H2b NOT ESTABLISHED** due to missing per-priority-class subgroup artifacts); **RQ3** true pre-arrival proactive resequencing **DEFERRED** |
 | 10 | Sensitivity analysis performed | **MET** | Crew pool (`12, 20, 32`) & narrow stand (`8, 16, 24`) sweeps executed (15 CRN reps each) |
 | 11 | Validity limitations documented | **MET** | Formal 4-dimension validity assessment in `LIMITATIONS_AND_FUTURE_WORK.md` |
 | 12 | Frontend refinements complete | **MET** | All 10 views audited; units, empty/error states, `Not recovered`, and gap disclosures verified |

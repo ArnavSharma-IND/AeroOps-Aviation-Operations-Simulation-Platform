@@ -52,7 +52,7 @@ Summary (full rationale and alternatives in [TECH_STACK.md](./TECH_STACK.md)):
 
 - **Simulation & Analytics:** Python, SimPy, NumPy, Pandas, NetworkX, SciPy, Google OR-Tools (CP-SAT, recommended for constraint-aware scheduling), PyArrow/Parquet.
 - **Backend:** FastAPI, Pydantic, SQLAlchemy, SQLite (local default), PostgreSQL (optional later).
-- **Frontend:** React, TypeScript, Vite, Plotly (dedicated graph visualisation option evaluated in Phase 7).
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, Recharts, React Router, TanStack Query, Lucide React.
 - **Quality & Reproducibility:** Pytest, HTTPX, Ruff, Git/GitHub.
 
 ---
