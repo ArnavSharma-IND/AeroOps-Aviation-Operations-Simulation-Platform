@@ -49,7 +49,7 @@ export function PageHeader({
           </p>
         )}
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && <div className="w-full min-w-0 sm:w-auto sm:shrink-0">{action}</div>}
     </header>
   );
 }
@@ -119,7 +119,7 @@ export function DataPanel({
 }) {
   return (
     <section
-      className={`border border-[var(--line)] bg-[var(--surface)] ${className}`}
+      className={`min-w-0 border border-[var(--line)] bg-[var(--surface)] ${className}`}
     >
       {(title || action) && (
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] px-5 py-3.5">

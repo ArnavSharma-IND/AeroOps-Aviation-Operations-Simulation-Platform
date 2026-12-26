@@ -61,7 +61,7 @@ export function DelayAnalysisPage() {
             <select
               value={activeSimId}
               onChange={(e) => setSelectedSimId(e.target.value)}
-              className="aero-input w-auto min-w-[240px]"
+              className="aero-input w-full max-w-full sm:w-auto sm:min-w-[240px]"
               aria-label="Select completed simulation"
             >
               {completedSims.map((s) => (

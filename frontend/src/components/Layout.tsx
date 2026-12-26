@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Menu, X } from "lucide-react";
@@ -27,9 +27,11 @@ const DOCS_TABS = [
 
 export function AppNavigation({
   isConnected,
+  mobileOpen,
   onOpenMobile,
 }: {
   isConnected: boolean;
+  mobileOpen: boolean;
   onOpenMobile: () => void;
 }) {
   const location = useLocation();
@@ -84,6 +86,7 @@ export function AppNavigation({
           type="button"
           onClick={onOpenMobile}
           aria-label="Open navigation"
+          aria-expanded={mobileOpen}
           className="border border-[var(--line)] p-2 text-white transition-colors hover:border-[var(--line-strong)] lg:hidden"
         >
           <Menu className="h-4 w-4" />
@@ -125,6 +128,17 @@ export function MobileNavigation({
   onClose: () => void;
   isConnected: boolean;
 }) {
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const allLinks = [
@@ -203,7 +217,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-black text-white">
-      <AppNavigation isConnected={isConnected} onOpenMobile={() => setMobileOpen(true)} />
+      <AppNavigation
+        isConnected={isConnected}
+        mobileOpen={mobileOpen}
+        onOpenMobile={() => setMobileOpen(true)}
+      />
       <MobileNavigation
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}

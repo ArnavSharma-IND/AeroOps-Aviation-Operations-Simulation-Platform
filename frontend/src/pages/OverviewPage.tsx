@@ -179,7 +179,11 @@ export function OverviewPage() {
           )}
 
           <div className="grid gap-5 lg:grid-cols-2">
-            <DataPanel title="Recent Simulations" subtitle="Latest execution records">
+            <DataPanel
+              title="Recent Simulations"
+              subtitle="Latest execution records"
+              className="min-w-0"
+            >
               {simsQuery.data && simsQuery.data.items.length > 0 ? (
                 <DataTable headers={["ID", "Policy", "Seed", "Status"]}>
                   {simsQuery.data.items.slice(0, 6).map((s) => (
@@ -200,7 +204,11 @@ export function OverviewPage() {
               )}
             </DataPanel>
 
-            <DataPanel title="Recent Experiments" subtitle="CRN batch runs">
+            <DataPanel
+              title="Recent Experiments"
+              subtitle="CRN batch runs"
+              className="min-w-0"
+            >
               {expsQuery.data && expsQuery.data.items.length > 0 ? (
                 <DataTable headers={["ID", "Policies", "Reps", "Status"]}>
                   {expsQuery.data.items.slice(0, 6).map((e) => (

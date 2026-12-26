@@ -68,7 +68,7 @@ export function ResultsArchivePage() {
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
             placeholder="Filter by ID or policy..."
-            className="aero-input w-auto min-w-[220px]"
+            className="aero-input w-full max-w-full sm:w-auto sm:min-w-[220px]"
           />
         }
       />
@@ -79,7 +79,7 @@ export function ResultsArchivePage() {
         <DataPanel
           title="Stored Runs"
           subtitle={`${records.length} matching item(s)`}
-          className="lg:col-span-2"
+          className="min-w-0 lg:col-span-2"
         >
           {simsQuery.isLoading || expsQuery.isLoading ? (
             <LoadingState />
@@ -125,6 +125,7 @@ export function ResultsArchivePage() {
         <DataPanel
           title="Result Provenance & Artifacts"
           subtitle="Local filesystem paths are intentionally hidden"
+          className="min-w-0"
         >
           {!selectedResultId ? (
             <p className="font-mono-tech text-[11px] text-[var(--text-dimmer)]">

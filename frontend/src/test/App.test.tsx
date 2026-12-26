@@ -373,4 +373,127 @@ describe("AeroOps Cinematic Frontend", () => {
     expect(await screen.findByText("1.0000")).toBeInTheDocument();
     expect(await screen.findByText("No")).toBeInTheDocument();
   });
+
+  it("toggles mobile navigation aria-expanded, closes on Escape, and reopens cleanly", async () => {
+    const user = userEvent.setup();
+    mockFetch.mockImplementation((url: string) => {
+      if (url.endsWith("/health")) {
+        return jsonResponse({
+          status: "ok",
+          api_version: "0.1.0",
+          database: "connected",
+          in_flight_jobs: 0,
+          max_workers: 2,
+          max_pending_jobs: 20,
+          simulation_boundary: "Simulated",
+        });
+      }
+      return jsonResponse({ items: [], total: 0, offset: 0, limit: 20 });
+    });
+
+    renderAt("/overview");
+    const toggle = await screen.findByRole("button", { name: "Open navigation" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("navigation", { name: "Mobile navigation" })).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("navigation", { name: "Mobile navigation" })).not.toBeInTheDocument();
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("navigation", { name: "Mobile navigation" })).toBeInTheDocument();
+  });
+
+  it("applies responsive width constraints on delays select and archive/overview panels", async () => {
+    mockFetch.mockImplementation((url: string) => {
+      if (url.endsWith("/health")) {
+        return jsonResponse({
+          status: "ok",
+          api_version: "0.1.0",
+          database: "connected",
+          in_flight_jobs: 0,
+          max_workers: 2,
+          max_pending_jobs: 20,
+          simulation_boundary: "Simulated",
+        });
+      }
+      if (url.includes("/simulations?")) {
+        return jsonResponse({
+          items: [
+            {
+              simulation_id: "sim-very-long-id-0001",
+              scenario_id: "sc-1",
+              scenario_hash: "h",
+              policy_name: "RollingHorizon_CP_SAT",
+              lookahead_horizon_min: 60,
+              seed: 42,
+              arrival_jitter_sigma_min: 0,
+              status: "COMPLETED",
+              error_message: null,
+              result_id: "res-1",
+              provenance_json: {},
+              code_version: "0.1.0",
+              created_at: "2026-12-25T00:00:00Z",
+              started_at: null,
+              completed_at: null,
+            },
+          ],
+          total: 1,
+          offset: 0,
+          limit: 50,
+        });
+      }
+      if (url.includes("/simulations/sim-very-long-id-0001/results")) {
+        return jsonResponse({
+          result_id: "res-1",
+          result_type: "SIMULATION",
+          owner_id: "sim-very-long-id-0001",
+          output_tag: "SIMULATION_OUTPUT",
+          summary: {
+            graph_nodes: 2,
+            graph_edges: 1,
+            metrics: {
+              total_flights: 2,
+              completed_arrivals: 1,
+              completed_departures: 1,
+              cancelled_count: 0,
+              diverted_count: 0,
+              mean_arrival_delay_min: 0,
+              mean_departure_delay_min: 0,
+              mean_delay_min: 0,
+              p95_delay_min: 0,
+              max_delay_min: 0,
+              total_delay_min: 0,
+              primary_delay_min: 0,
+              reactionary_delay_min: 0,
+              primary_delay_share: 0,
+              reactionary_delay_share: 0,
+              runway_utilisation: 0.1,
+              stand_utilisation: 0.1,
+              crew_utilisation: 0.1,
+            },
+          },
+          artifact_files: {},
+          created_at: "2026-12-25T00:00:00Z",
+        });
+      }
+      return jsonResponse({ items: [], total: 0, offset: 0, limit: 50 });
+    });
+
+    const { container } = renderAt("/delays");
+    const select = await screen.findByLabelText("Select completed simulation");
+    expect(select.className).toContain("w-full");
+    expect(select.className).toContain("max-w-full");
+    expect(select.className).toContain("sm:w-auto");
+    expect(select.className).toContain("sm:min-w-[240px]");
+    expect(
+      await screen.findByText("Primary vs. Reactionary Delay Breakdown")
+    ).toBeInTheDocument();
+    const panel = container.querySelector("section");
+    expect(panel?.className).toContain("min-w-0");
+  });
 });

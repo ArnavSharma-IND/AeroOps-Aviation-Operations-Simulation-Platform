@@ -103,9 +103,24 @@ export function PolicyComparisonPage() {
                   <YAxis tick={{ fill: "rgba(255,255,255,0.45)", fontSize: 10, fontFamily: "JetBrains Mono" }} axisLine={false} tickLine={false} unit="m" />
                   <Tooltip contentStyle={ECHOID_CHART_TOOLTIP} cursor={{ fill: "rgba(255,255,255,0.04)" }} />
                   <Legend wrapperStyle={{ fontSize: 10, fontFamily: "JetBrains Mono" }} />
-                  <Bar dataKey="meanDelay" name="Mean Delay (min)" fill="#ffffff" />
-                  <Bar dataKey="p95Delay" name="P95 Delay (min)" fill="rgba(255,255,255,0.56)" />
-                  <Bar dataKey="maxDelay" name="Max Delay (min)" fill="rgba(255,255,255,0.28)" />
+                  <Bar
+                    dataKey="meanDelay"
+                    name="Mean Delay (min)"
+                    fill="#ffffff"
+                    isAnimationActive={false}
+                  />
+                  <Bar
+                    dataKey="p95Delay"
+                    name="P95 Delay (min)"
+                    fill="rgba(255,255,255,0.56)"
+                    isAnimationActive={false}
+                  />
+                  <Bar
+                    dataKey="maxDelay"
+                    name="Max Delay (min)"
+                    fill="rgba(255,255,255,0.28)"
+                    isAnimationActive={false}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </ChartContainer>
