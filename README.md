@@ -46,7 +46,7 @@ Per the approved Phase 1 decisions (**D1–D8**):
 
 ---
 
-## 4. Proposed Technology Stack
+## 4. Technology Stack
 
 Summary (full rationale and alternatives in [TECH_STACK.md](./TECH_STACK.md)):
 
@@ -82,15 +82,30 @@ Detailed milestones, dependencies, and acceptance criteria are tracked in [ROADM
 
 ---
 
-## 7. Quickstart (Reproducible `uv` Setup — Phase 4)
+## 7. Quickstart (Reproducible `uv` & Frontend Setup)
 
 ```powershell
-# Pin Python 3.13.3 (.python-version) and install locked core dependencies
-uv sync
+# Pin Python 3.13.3 (.python-version) and install locked dependencies
+# Use `uv sync` alone for the headless DES kernel, or include optional extras:
+uv sync --extra opt --extra api
 
-# Run Ruff lint checks and full Level 1 verification test suite
+# Install locked frontend dependencies
+npm --prefix frontend ci
+
+# Run backend lint checks and verification test suite
 uv run ruff check src tests
 uv run pytest -v
+
+# Run frontend typecheck, unit tests, and production build
+npm --prefix frontend run lint
+npm --prefix frontend run test
+npm --prefix frontend run build
+
+# Start FastAPI backend (default SQLite persistence: ./outputs/aeroops.db)
+uv run uvicorn aeroops_api.main:app --host 127.0.0.1 --port 8000
+
+# Start React/Vite frontend development server (in a separate terminal)
+npm --prefix frontend run dev
 
 # Generate a deterministic 24-flight fixture and run the headless FCFS CLI
 uv run aeroops generate --preset fixture_small --seed 42 --out outputs/fixture_small.json
@@ -105,7 +120,7 @@ uv run aeroops experiment --experiment-id smoke_p5 --policies FCFS,Priority,EDF,
 
 ---
 
-## 8. Specification Index
+## 8. Specification & Research Report Index
 
 1. [README.md](./README.md) — Project overview, scope, and navigation.
 2. [RESEARCH_PROBLEM.md](./RESEARCH_PROBLEM.md) — Problem formulation, RQs, falsifiable hypotheses, variables, and contributions.
@@ -115,3 +130,12 @@ uv run aeroops experiment --experiment-id smoke_p5 --policies FCFS,Priority,EDF,
 6. [DATA_STRATEGY.md](./DATA_STRATEGY.md) — Provenance taxonomy, hybrid dataset design, synthetic generator, and validation boundaries.
 7. [ROADMAP.md](./ROADMAP.md) — Phased execution plan, gates, and acceptance criteria.
 8. [TECH_STACK.md](./TECH_STACK.md) — Technology choices, justifications, alternatives, and integration boundaries.
+9. [FINAL_RESEARCH_REPORT.md](./FINAL_RESEARCH_REPORT.md) — Consolidated research synthesis, findings, and references.
+10. [EXPERIMENTAL_RESULTS.md](./EXPERIMENTAL_RESULTS.md) — Verbatim Phase 8 RQ1, RQ2, resilience, and sensitivity tables.
+11. [STATISTICAL_ANALYSIS_REPORT.md](./STATISTICAL_ANALYSIS_REPORT.md) — Paired CRN comparisons, unadjusted 95% CIs, Cohen's `d_z`, and Holm-Bonferroni Wilcoxon p-values.
+12. [VALIDATION_AND_VERIFICATION_REPORT.md](./VALIDATION_AND_VERIFICATION_REPORT.md) — Level 1 verification, Level 2 structural validation, and Level 3 deferral status.
+13. [REPRODUCIBILITY_REPORT.md](./REPRODUCIBILITY_REPORT.md) — Environment versions, exact replay results, and reproduction commands.
+14. [LIMITATIONS_AND_FUTURE_WORK.md](./LIMITATIONS_AND_FUTURE_WORK.md) — Validity threats, operational limits, and prioritised future work.
+15. [CHANGELOG.md](./CHANGELOG.md) — Milestone history and deferred scope summary.
+16. [LICENSE](./LICENSE) — MIT License.
+17. [CITATION.cff](./CITATION.cff) — Software citation metadata.

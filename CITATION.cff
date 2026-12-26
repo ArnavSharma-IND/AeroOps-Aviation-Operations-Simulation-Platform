@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use AeroOps in research or academic work, please cite it using this metadata."
+title: "AeroOps"
+type: software
+version: "v1.0.0-research"
+date-released: "2026-12-26"
+abstract: "A headless discrete-event simulation (DES) and decision-support research platform for airport resource allocation, flight delay propagation, and operational resilience using Common Random Numbers (CRN), critical-path-bounded delay attribution, and fair online scheduling comparisons."
+authors:
+  - family-names: "Sharma"
+    given-names: "Arnav"
+repository-code: "https://github.com/ArnavSharma-IND/AeroOps-Aviation-Operations-Simulation-Platform"
+license: "MIT"
+keywords:
+  - discrete-event simulation
+  - aviation operations
+  - airport resource allocation
+  - flight delay propagation
+  - operational resilience
+  - common random numbers
+  - SimPy

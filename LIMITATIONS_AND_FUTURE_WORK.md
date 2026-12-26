@@ -20,7 +20,7 @@
 3. **Myopic CP-SAT formulation:** Single-epoch queueing CP-SAT without downstream tail-rotation penalties or lookahead arrival forecasts underperformed `FCFS`/`EDF` under severe closure — demonstrating the need for rotation-aware rolling-horizon formulations.
 4. **Aggregate ground handling crew pool:** Masks sub-resource bottlenecks (fuel trucks, baggage belts, catering, maintenance bays).
 5. **Backend & deployment limits:** In-memory `BoundedJobExecutor` loses active queue state on crash/restart; no authentication or TLS (local research use only).
-6. **Frontend API gaps:** Raw per-flight causal DAG adjacency arrays and continuous bucketed recovery curve endpoints are deferred; live interactive browser clicking against concurrent servers was not executed inside the sandboxed agent environment.
+6. **Frontend API gaps:** Raw per-flight causal DAG adjacency arrays and continuous bucketed recovery curve endpoints are deferred. *(Note: live interactive Chrome CDP acceptance testing against concurrent FastAPI + Vite servers was subsequently completed at commit `202d396` with 0 console/network errors.)*
 
 ---
 

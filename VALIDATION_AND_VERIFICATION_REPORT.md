@@ -19,7 +19,8 @@
 | Signed-int32 OR-Tools seed handling | **Bug found & fixed in Phase 8** (`cpsat.py` `& 0x7FFFFFFF` + regression test) | **PASS** |
 | Headless kernel isolation (no web/DB/OR-Tools) | `test_cli_and_isolation.py` | **PASS** |
 | API, Alembic migrations, path safety, bounded queue | `test_phase6_api.py` (42/42 backend tests) | **PASS** |
-| Frontend lint, unit tests, production build | `tsc --noEmit` (0 err), Vitest (7/7), Vite build (`3.28 s`) | **PASS** |
+| Frontend lint, unit tests, production build | `tsc --noEmit` (0 err), Vitest (`10/10` as of `202d396`; `7/7` at Phase 8), Vite build (`7.04 s`) | **PASS** |
+| Live Chrome CDP browser acceptance (`202d396`) | 55 route × viewport checks, mobile `Escape`/`aria-expanded`, `390×844` zero overflow, `/comparison` 18/18 bars rendered, 0 console/network errors | **PASS** |
 
 ---
 
