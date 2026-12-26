@@ -63,18 +63,20 @@ AeroOps uses a **modular monolith** with a headless, pure-Python simulation kern
 
 ---
 
-## 6. Project Roadmap
+## 6. Development Progress
 
-| **Phase** | Name | Status |
-| --- | --- | --- |
-| 1 | Project Initiation & Research Feasibility Assessment | Approved |
-| 2 | Formal Specification & Research Design | Approved (provisional) |
-| 3 | Literature Review & Data Preparation | Approved |
-| 4 | Headless DES Core & Level 1 Verification | Approved |
-| 5 | Disruptions, Policies & CRN Experiment Runner | Approved |
-| 6 | Backend API & Persistence Integration | Approved |
-| 7 | Frontend Control-Room Dashboard | Approved |
-| 8 | Validation, Statistical Evaluation & Final Report | **Complete** |
+Tracked in full (with Git commit hashes and verification evidence) in [docs/DEVELOPMENT_PROGRESS.md](./docs/DEVELOPMENT_PROGRESS.md).
+
+| Phase | Title | Status | Report |
+| --- | --- | --- | --- |
+| 1 | Project Initiation & Feasibility Assessment | [x] Completed | [phase1_initiation_assessment.md](./docs/phase1_initiation_assessment.md) |
+| 2 | Formal Specification & Research Design | [x] Completed | Core specs (`RESEARCH_PROBLEM.md`, `ARCHITECTURE.md`, etc.) |
+| 3 | Literature Review & Data Preparation | [x] Completed | [PHASE_3_COMPLETION_REPORT.md](./PHASE_3_COMPLETION_REPORT.md) |
+| 4 | Headless DES Core & Level 1 Verification | [x] Completed | [PHASE_4_COMPLETION_REPORT.md](./PHASE_4_COMPLETION_REPORT.md) |
+| 5 | Disruptions, Policies & CRN Experiment Runner | [x] Completed | [PHASE_5_COMPLETION_REPORT.md](./PHASE_5_COMPLETION_REPORT.md) |
+| 6 | Backend API & Persistence Integration | [x] Completed | [PHASE_6_COMPLETION_REPORT.md](./PHASE_6_COMPLETION_REPORT.md) |
+| 7 | Frontend Control-Room Dashboard | [x] Completed | [PHASE_7_COMPLETION_REPORT.md](./PHASE_7_COMPLETION_REPORT.md) |
+| 8 | Validation, Statistical Evaluation & Final Report | [x] Completed | [PHASE_8_COMPLETION_REPORT.md](./PHASE_8_COMPLETION_REPORT.md) |
 
 Detailed milestones, dependencies, and acceptance criteria are tracked in [ROADMAP.md](./ROADMAP.md).
 
